@@ -1,5 +1,7 @@
 # Shaida
 
+_Shaida is Hausa for **witness** or **evidence**: Shaida is the witness that your backups restore._
+
 **Shaida proves your VPS backups restore: every day, automatically, without ever holding your keys.**
 
 Most backup jobs report "success" when they write a file, not when the file can be restored. [Coolify's own docs](https://coolify.io/docs/databases/backups) put it plainly: "A successful backup only proves that Coolify created a file." Shaida is the step after that. Every night it restores each backup into a throwaway container running your production image, and checks that every table came back with the right number of rows.
