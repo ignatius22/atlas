@@ -146,6 +146,8 @@ def build_report(backup_dir, event, exit_code, now=None, configured=None):
                 "passed": bool(drill.get("passed")),
                 "age_hours": round((now - drill["checked_at"]) / 3600, 1),
                 "reason": drill.get("reason") or "",
+                # How long the restore took: the restore time a client is shown.
+                "duration_s": drill.get("duration_s"),
             }
             entry[kind] = state
 
