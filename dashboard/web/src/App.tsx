@@ -96,7 +96,7 @@ export default function App() {
     <div className="shell">
       <header className="topbar">
         <div className="brand">
-          <span className="wordmark">Atlas</span>
+          <span className="wordmark">Shaida</span>
           {data.status && <span className="host">{data.status.host}</span>}
         </div>
         <div className="topbar-actions">
@@ -127,7 +127,7 @@ export default function App() {
       <main>
         {data.error && !data.status ? (
           <section className="verdict" data-tone="bad">
-            <h1>Can't reach the Atlas API.</h1>
+            <h1>Can't reach the Shaida API.</h1>
             <p className="verdict-sub">
               {data.error}. Check that <code>atlas-dashboard</code> is running on this server, then refresh.
             </p>
@@ -151,7 +151,7 @@ export default function App() {
               {chains.length === 0 ? (
                 <p className="empty">
                   No apps found. Register them in <code>config/apps.yml</code> and run your first backup with{" "}
-                  <code>atlas backup create --all</code>.
+                  <code>shaida backup create --all</code>.
                 </p>
               ) : (
                 apps.map((a) => (

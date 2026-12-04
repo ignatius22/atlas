@@ -1,5 +1,5 @@
 [Unit]
-Description=Atlas Daily Restore Drill Timer
+Description=Shaida Daily Restore Drill Timer
 Documentation=https://github.com/ignatius22/atlas
 
 [Timer]

@@ -1,8 +1,8 @@
-# Atlas app registry. Copy to config/apps.yml, or let `atlas discover --write`
+# Shaida app registry. Copy to config/apps.yml, or let `shaida discover --write`
 # fill it in from your running containers. Check it with `atlas config validate`.
 #
 # Each app needs a database, files, or both. Passwords are never stored here:
-# Atlas reads them inside each container from the image's standard variables.
+# Shaida reads them inside each container from the image's standard variables.
 
 apps:
   # A web app with a PostgreSQL database and user uploads

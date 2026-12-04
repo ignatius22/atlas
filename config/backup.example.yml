@@ -1,5 +1,5 @@
 # ==============================================================================
-# Atlas Production Template — Global Backup Configuration (V1.1)
+# Shaida Production Template — Global Backup Configuration (V1.1)
 # ==============================================================================
 # Copy this file to config/backup.yml to customize global backup behavior.
 # Individual application backup policies can be overridden in config/apps.yml.

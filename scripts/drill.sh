@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# Atlas — Scheduled Restore Drill
+# Shaida — Scheduled Restore Drill
 # ==============================================================================
 # Restores the newest local backup of each app into a throwaway container and
 # verifies every table's row count against the backup's manifest.
@@ -26,7 +26,7 @@ CUSTOM_CONFIG=""
 
 print_usage() {
   cat << EOF
-Atlas Restore Drill
+Shaida Restore Drill
 
 Usage:
   $(basename "$0") --all | --app=APP_NAME [options]
@@ -134,7 +134,7 @@ PYEOF
     return 0
   fi
   log_error "Files drill FAILED for '${app}': ${reason}"
-  send_atlas_notification "FAILURE" "Atlas Files Drill Failed" "Application: \`${app}\`\nArchive: \`$(basename "${archive}")\`\nError: ${reason}\nHost: \`$(hostname)\`" || true
+  send_atlas_notification "FAILURE" "Shaida Files Drill Failed" "Application: \`${app}\`\nArchive: \`$(basename "${archive}")\`\nError: ${reason}\nHost: \`$(hostname)\`" || true
   return 1
 }
 
@@ -189,12 +189,12 @@ done
 log_info "Restore drills finished: ${passed} passed, ${failed} failed, ${skipped} skipped, ${#missing_apps[@]} with no backups."
 
 if [ "${#missing_apps[@]}" -gt 0 ]; then
-  send_atlas_notification "FAILURE" "Atlas Restore Drill Found No Backups" \
+  send_atlas_notification "FAILURE" "Shaida Restore Drill Found No Backups" \
     "No backups found in \`${ATLAS_BACKUP_DIR}\` on host \`$(hostname)\` for: ${missing_apps[*]}\nCheck \`journalctl -u atlas-backup.service -n 200 --no-pager\` and the backup directory setting." || true
 fi
 
 if [ "${failed}" -gt 0 ] || [ "${#missing_apps[@]}" -gt 0 ]; then
-  [ "${failed}" -gt 0 ] && send_atlas_notification "FAILURE" "Atlas Restore Drills Failed" \
+  [ "${failed}" -gt 0 ] && send_atlas_notification "FAILURE" "Shaida Restore Drills Failed" \
     "${failed} of $((passed + failed)) restore drills failed on host \`$(hostname)\`: ${failed_apps[*]}\nInspect: \`journalctl -u atlas-drill.service -n 200 --no-pager\`" || true
   exit 1
 fi

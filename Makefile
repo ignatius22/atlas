@@ -1,5 +1,5 @@
 # ==============================================================================
-# Atlas Production Template — Makefile
+# Shaida Production Template — Makefile
 # ==============================================================================
 # Developer & Operator Convenience Shortcuts
 # ==============================================================================
@@ -9,12 +9,12 @@ SHELL := /usr/bin/env bash
 
 .PHONY: help doctor test backup restore deploy rollback health ssl setup check
 
-help: ## Display available Atlas commands
+help: ## Display available Shaida commands
 	@printf "\n\033[1m\033[36mAtlas Production Template — Command Index\033[0m\n\n"
 	@awk 'BEGIN {FS = ":.*?## "} /^[a-zA-Z_-]+:.*?## / {printf "  \033[32m%-15s\033[0m %s\n", $$1, $$2}' $(MAKEFILE_LIST)
 	@printf "\n"
 
-doctor: ## Run the Atlas production doctor diagnostic tool
+doctor: ## Run the Shaida production doctor diagnostic tool
 	@./bin/doctor
 
 test: ## Run the full automated test suite

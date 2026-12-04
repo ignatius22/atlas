@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# Atlas Test Suite — Health Check Engine Tests
+# Shaida Test Suite — Health Check Engine Tests
 # ==============================================================================
 set -Eeuo pipefail
 
@@ -29,7 +29,7 @@ assert_exit_code() {
   fi
 }
 
-printf "\n\033[1m=== Running Atlas Health Check Engine Tests ===\033[0m\n"
+printf "\n\033[1m=== Running Shaida Health Check Engine Tests ===\033[0m\n"
 
 # Test 1: Help flag returns 0
 assert_exit_code 0 "${ATLAS_ROOT}/scripts/health-check.sh --help" "health-check.sh --help returns code 0"

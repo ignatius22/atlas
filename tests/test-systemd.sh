@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# Atlas Test Suite — Systemd Scheduler & Installer Tests
+# Shaida Test Suite — Systemd Scheduler & Installer Tests
 # ==============================================================================
 set -Eeuo pipefail
 
@@ -51,7 +51,7 @@ assert_file_not_contains() {
   fi
 }
 
-printf "\n\033[1m=== Running Atlas Systemd Scheduler & Installer Tests ===\033[0m\n"
+printf "\n\033[1m=== Running Shaida Systemd Scheduler & Installer Tests ===\033[0m\n"
 
 SERVICE_FILE="${ATLAS_ROOT}/systemd/atlas-backup.service"
 TIMER_FILE="${ATLAS_ROOT}/systemd/atlas-backup.timer"

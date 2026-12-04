@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Atlas V1.1 Production Web Dashboard - Hardened Backend Server
+Shaida V1.1 Production Web Dashboard - Hardened Backend Server
 Zero-dependency HTTP server utilizing Python 3 standard library.
 Binds to 127.0.0.1 by default for secure access via SSH port forward or reverse proxy.
 """
@@ -717,7 +717,7 @@ def main():
     token = os.environ.get("ATLAS_DASHBOARD_TOKEN") or env.get("ATLAS_DASHBOARD_TOKEN")
     if not token or not token.strip():
         sys.stderr.write("CRITICAL ERROR: ATLAS_DASHBOARD_TOKEN is not configured in environment or .env.\n")
-        sys.stderr.write("The Atlas Dashboard refuses to start without authentication configured.\n")
+        sys.stderr.write("The Shaida Dashboard refuses to start without authentication configured.\n")
         sys.exit(1)
 
     if not (PUBLIC_DIR / "index.html").exists():
@@ -726,7 +726,7 @@ def main():
     server_address = (HOST, PORT)
     httpd = ThreadingHTTPServer(server_address, AtlasDashboardHandler)
     print(f"==================================================")
-    print(f" Atlas V1.1 Production Web Dashboard")
+    print(f" Shaida V1.1 Production Web Dashboard")
     print(f" Listening on: http://{HOST}:{PORT}")
     print(f" Bound to localhost (127.0.0.1) for secure access.")
     print(f" Authentication enforced via ATLAS_DASHBOARD_TOKEN.")

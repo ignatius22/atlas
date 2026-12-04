@@ -1,5 +1,5 @@
 [Unit]
-Description=Atlas V1.1 Production Web Dashboard
+Description=Shaida V1.1 Production Web Dashboard
 Documentation=https://github.com/ignatius22/atlas
 After=network.target docker.service
 Requires=docker.service

@@ -1,5 +1,5 @@
 # ==============================================================================
-# Atlas Production Template — Virtual Host Template for Applications (Hardened)
+# Shaida Production Template — Virtual Host Template for Applications (Hardened)
 # ==============================================================================
 # Usage:
 #   1. Copy this template to /etc/nginx/sites-available/APP_NAME.conf

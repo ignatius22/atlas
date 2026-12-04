@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# Atlas Test Suite — one-line installer (get.sh)
+# Shaida Test Suite — one-line installer (get.sh)
 # ==============================================================================
 # Installs into a temporary directory from this checkout, without root, systemd
 # changes or package installs, and checks the result and re-run behaviour.

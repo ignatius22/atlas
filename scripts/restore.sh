@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# Atlas Production Template — Safe Database Restore Engine (Hardened V1)
+# Shaida Production Template — Safe Database Restore Engine (Hardened V1)
 # ==============================================================================
 # Usage:
 #   ./scripts/restore.sh --app=myapp --file=/var/backups/myapp/dump.sql.gz --target=test
@@ -25,7 +25,7 @@ CUSTOM_CONFIG=""
 
 print_usage() {
   cat << EOF
-Atlas Database Restore Engine (V1 Hardened)
+Shaida Database Restore Engine (V1 Hardened)
 
 SAFETY NOTICE:
   By default, restore operations target a temporary, isolated test container.
@@ -172,7 +172,7 @@ if [ -d "${DIR_OF_FILE}" ]; then
 fi
 
 log_info "=================================================="
-log_info "Atlas Database Restore Engine"
+log_info "Shaida Database Restore Engine"
 log_info "Application: ${APP_TARGET}"
 log_info "Archive:     ${BACKUP_FILE}"
 log_info "Target:      ${TARGET_ENV}"
@@ -301,7 +301,7 @@ PYEOF
       local reason="$1" verify_json="${2:-}"
       log_error "Restore drill FAILED: ${reason}"
       record_drill false "${reason}" "${verify_json}"
-      send_atlas_notification "FAILURE" "Atlas Restore Drill Failed" "Application: \`${APP_TARGET}\`\nArchive: \`$(basename "${BACKUP_FILE}")\`\nError: ${reason}\nHost: \`$(hostname)\`" || true
+      send_atlas_notification "FAILURE" "Shaida Restore Drill Failed" "Application: \`${APP_TARGET}\`\nArchive: \`$(basename "${BACKUP_FILE}")\`\nError: ${reason}\nHost: \`$(hostname)\`" || true
       exit 1
     }
 

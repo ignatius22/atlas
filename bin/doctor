@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# Atlas Production Template — Production Doctor Diagnostic Tool
+# Shaida Production Template — Production Doctor Diagnostic Tool
 # ==============================================================================
-# Comprehensive, read-only health and security diagnostic for Atlas production hosts.
+# Comprehensive, read-only health and security diagnostic for Shaida production hosts.
 #
 # Usage:
 #   ./bin/doctor
@@ -22,7 +22,7 @@ VERBOSE=false
 
 print_usage() {
   cat << EOF
-Atlas Production Doctor (V1)
+Shaida Production Doctor (V1)
 Read-only diagnostic audit for system, Docker, Nginx, security, backups, and applications.
 
 Usage:

@@ -1,21 +1,23 @@
 # Changelog
 
-All notable changes to Atlas will be documented in this file.
+All notable changes to Shaida will be documented in this file.
 
 ## [Unreleased]
+### Changed
+- **Atlas is now Shaida.** Everything you read says Shaida: the docs, the CLI's messages, alerts and the dashboard, and the hosted dashboard is Shaida Cloud. The command is `shaida`; `atlas` keeps working. Nothing to change on a server already set up: the settings (`ATLAS_*` in `.env`), the install folder (`/opt/atlas`), the systemd units (`atlas-backup`, `atlas-drill`) and the report signature header (`X-Atlas-Signature`) keep their names for now, so upgrades and existing servers carry on as they are.
 ### Added
 - One-line installer: `curl -fsSL https://raw.githubusercontent.com/ignatius22/atlas/master/get.sh | sudo bash`. Installs to `/opt/atlas`, discovers the apps in Docker, takes the first backup, runs the first restore drill, and enables the timers and dashboard. Writes a fresh `.env` (mode 600) with a generated dashboard token; creates the age keypair interactively and keeps only the public key (`--age-recipient` for unattended installs). Re-running upgrades in place and keeps your settings.
 - MongoDB support (`database.type: mongodb`): backups with `mongodump --archive`, document counts per collection read from the archive, truncated archives rejected, restore drills on the production image, and production restore with `mongorestore --drop`. Credentials are passed in a private config file, never on a command line.
-- `atlas config validate` checks `apps.yml` against the fields Atlas reads: errors for invalid names, missing containers, wrong types; warnings for keys Atlas ignores.
-- `atlas status` shows every app's newest backup, offsite copy and last drill, with any problems.
-- `atlas discover [--write]`: proposes `apps.yml` entries from running containers, grouped by Compose project (works with Coolify and Dokploy). Detects PostgreSQL, MySQL, MariaDB and MongoDB containers with database name and user, and upload volumes and folders on the app's other containers, skipping database data volumes, caches and the Docker socket. Never reads passwords; `--write` inserts new apps inside the `apps:` block, keeps comments, and saves a backup copy.
-- External watchdog (heartbeat). After every backup and drill run, Atlas sends a status report (per app: newest backup age, offsite confirmation, last drill; no data or keys) to `ATLAS_HEARTBEAT_URL`. Problems go to `<URL>/fail` (healthchecks.io convention). Pointed at a dead-man's-switch service, this catches a server or timer that stops running, which the server cannot report itself. Optional HMAC signature (`ATLAS_HEARTBEAT_SECRET`). `atlas heartbeat status|send`. The dashboard shows whether it is set up.
+- `atlas config validate` checks `apps.yml` against the fields Shaida reads: errors for invalid names, missing containers, wrong types; warnings for keys Shaida ignores.
+- `shaida status` shows every app's newest backup, offsite copy and last drill, with any problems.
+- `shaida discover [--write]`: proposes `apps.yml` entries from running containers, grouped by Compose project (works with Coolify and Dokploy). Detects PostgreSQL, MySQL, MariaDB and MongoDB containers with database name and user, and upload volumes and folders on the app's other containers, skipping database data volumes, caches and the Docker socket. Never reads passwords; `--write` inserts new apps inside the `apps:` block, keeps comments, and saves a backup copy.
+- External watchdog (heartbeat). After every backup and drill run, Shaida sends a status report (per app: newest backup age, offsite confirmation, last drill; no data or keys) to `ATLAS_HEARTBEAT_URL`. Problems go to `<URL>/fail` (healthchecks.io convention). Pointed at a dead-man's-switch service, this catches a server or timer that stops running, which the server cannot report itself. Optional HMAC signature (`ATLAS_HEARTBEAT_SECRET`). `shaida heartbeat status|send`. The dashboard shows whether it is set up.
 - MySQL and MariaDB support (`database.type: mysql` or `mariadb`). Dumps use `--single-transaction` with routines, triggers and events, and read passwords from the container's own environment. The manifest counts rows per table from the dump's INSERT statements (single-line MySQL and multi-line MariaDB formats) and rejects dumps missing the `-- Dump completed` footer. Restore drills run on the production container's image and verify every table; production restores are supported.
 - Test-restore containers are checked for readiness over TCP, so a database's temporary init server is never mistaken for the real one.
-- File and Docker volume backups. Configure `files.volumes`, `files.paths` and `files.exclude` per app; Atlas writes `<app>-files-<timestamp>.tar.gz` with a manifest (file count, bytes, digest over every file's SHA-256), runs it daily by default (`files.every_hours`), and sends it through the same encryption, offsite confirmation and retention gate as database dumps. Apps without a database are supported.
-- The nightly drill verifies files archives by reading every file and comparing with the manifest. `atlas restore files <app> --to=DIR` restores into a new directory and never overwrites live data.
+- File and Docker volume backups. Configure `files.volumes`, `files.paths` and `files.exclude` per app; Shaida writes `<app>-files-<timestamp>.tar.gz` with a manifest (file count, bytes, digest over every file's SHA-256), runs it daily by default (`files.every_hours`), and sends it through the same encryption, offsite confirmation and retention gate as database dumps. Apps without a database are supported.
+- The nightly drill verifies files archives by reading every file and comparing with the manifest. `shaida restore files <app> --to=DIR` restores into a new directory and never overwrites live data.
 - Dashboard shows a separate "Files and volumes" chain per app; an app is rated by the weaker of its database and files. New `/api/files` endpoint; `/api/status` reports which apps have a database.
-- Restore drills that prove backups work. Each backup now writes `<archive>.manifest.json` with its tables and exact row counts, read from the dump's COPY blocks. `atlas restore drill` (and the daily `atlas-drill.timer`, 03:30 UTC) restores the newest backup into a throwaway container, checks every table's row count against the manifest, and records `<archive>.drill.json`. Failures alert via Discord/Slack and show in the dashboard as "Restore failed".
+- Restore drills that prove backups work. Each backup now writes `<archive>.manifest.json` with its tables and exact row counts, read from the dump's COPY blocks. `shaida restore drill` (and the daily `atlas-drill.timer`, 03:30 UTC) restores the newest backup into a throwaway container, checks every table's row count against the manifest, and records `<archive>.drill.json`. Failures alert via Discord/Slack and show in the dashboard as "Restore failed".
 - Test restores use the production container's Postgres image (override with `database.restore_image`) instead of always `postgres:16-alpine`.
 - End-to-end drill tests against real PostgreSQL; the CI matrix (14, 15, 16) now actually exercises each version.
 
@@ -24,7 +26,7 @@ All notable changes to Atlas will be documented in this file.
 
 ### Changed
 - Documentation rewritten and consolidated: README, `docs/USER_GUIDE.md`, `RECOVERY.md`, `TROUBLESHOOTING.md`, `SECURITY.md`, `docs/DEPLOYMENT.md`, `CONTRIBUTING.md`. Removed guides that duplicated or contradicted them, and internal audit notes. The architecture diagram is now Mermaid.
-- `config/apps.example.yml` shows only fields Atlas reads.
+- `config/apps.example.yml` shows only fields Shaida reads.
 - Dashboard rebuilt from scratch in React + TypeScript (`dashboard/web`, built to `dashboard/dist`). It shows each app's chain of custody (dumped, checksummed, encrypted, offsite-confirmed, restore-tested) and a plain-language recovery verdict. The Bootstrap page and the unused Ecme template are removed.
 - `/api/backups` now reports `synced` (the `.synced` durability marker) and `modified_epoch` for each backup.
 - CLI version is read from the new `VERSION` file (previously hardcoded as 1.0.0).
@@ -37,7 +39,7 @@ All notable changes to Atlas will be documented in this file.
 - `infra/nginx/production/`: live nginx configs for our own sites. They were never read from the repo (the server uses its own copies in `/etc/nginx`). Generic `nginx.conf`, snippets and the app template remain.
 
 ### Fixed
-- `atlas config validate` never worked (it called a missing function, then a parser command that did not exist), and `atlas status` failed the same way.
+- `atlas config validate` never worked (it called a missing function, then a parser command that did not exist), and `shaida status` failed the same way.
 - `scripts/uninstall.sh --help` ran the uninstall instead of printing help.
 - The heartbeat reports only apps in `apps.yml`: an old folder in `/var/backups` no longer turns it red, and a configured app that has never been backed up is now flagged. A malformed URL is reported as such instead of as a DNS error.
 - `discover` no longer proposes Redis, queue or Certbot volumes and folders for file backups, and picks the container that owns the data when several use a database image.
@@ -53,7 +55,7 @@ All notable changes to Atlas will be documented in this file.
 
 ## [1.0.0] - 2026-08-29
 ### Added
-- Unified `atlas` CLI supporting `init`, `doctor`, `backup`, `restore`, `crypto`, and `config`.
+- Unified `shaida` CLI supporting `init`, `doctor`, `backup`, `restore`, `crypto`, and `config`.
 - Asymmetric Age encryption envelope for zero-trust off-site replication.
 - Ephemeral PostgreSQL restore verification drill engine.
 - Declarative `atlas.yml` schema parser with container name regex enforcement.

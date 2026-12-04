@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# Atlas Production Template - Off-Site Backup Replication Engine (V1.1)
+# Shaida Production Template - Off-Site Backup Replication Engine (V1.1)
 # ==============================================================================
 # Encrypts local database backups with asymmetric keys (age) and synchronizes
 # them securely to Cloud Object Storage (Cloudflare R2 / AWS S3).
@@ -24,7 +24,7 @@ fi
 # ------------------------------------------------------------------------------
 print_usage() {
   cat << EOF
-Atlas Off-Site Backup Replication Engine (V1.1)
+Shaida Off-Site Backup Replication Engine (V1.1)
 
 Usage:
   $(basename "$0") [options]
@@ -508,7 +508,7 @@ if [ "${SYNC_ALL}" = "true" ]; then
     record_scheduler_run_result "success" || true
   else
     log_error "One or more applications failed off-site replication."
-    send_atlas_notification "FAILURE" "Atlas Batch Off-Site Sync Failed" "One or more applications failed off-site replication on host \`$(hostname)\`." || true
+    send_atlas_notification "FAILURE" "Shaida Batch Off-Site Sync Failed" "One or more applications failed off-site replication on host \`$(hostname)\`." || true
     record_scheduler_run_result "failure" || true
     exit 1
   fi

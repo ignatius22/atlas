@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# Atlas V1 — Clean Uninstallation Script
+# Shaida V1 — Clean Uninstallation Script
 # ==============================================================================
 set -Eeuo pipefail
 
@@ -14,7 +14,7 @@ for arg in "$@"; do
       cat << EOF
 Usage: $(basename "$0")
 
-Stops and removes the Atlas timers, services and the atlas command, then
+Stops and removes the Shaida timers, services and the atlas command, then
 asks whether to delete ${INSTALL_DIR}. Backups in /var/backups and your
 offsite bucket are never touched.
 EOF
@@ -27,7 +27,7 @@ EOF
   esac
 done
 
-echo "Uninstalling Atlas..."
+echo "Uninstalling Shaida..."
 
 # Disable and remove systemd timers and services if present
 if [ -f "${SYSTEMD_DIR}/atlas-backup.timer" ] || [ -f "${SYSTEMD_DIR}/atlas-backup.service" ] || [ -f "${SYSTEMD_DIR}/atlas-dashboard.service" ] \
@@ -46,8 +46,8 @@ if [ -f "${SYSTEMD_DIR}/atlas-backup.timer" ] || [ -f "${SYSTEMD_DIR}/atlas-back
   echo "Removed systemd units from ${SYSTEMD_DIR}"
 fi
 
-rm -f "${BIN_LINK}"
-echo "Removed binary symlink at ${BIN_LINK}"
+rm -f "${BIN_LINK}" "$(dirname "${BIN_LINK}")/shaida"
+echo "Removed the shaida and atlas commands from $(dirname "${BIN_LINK}")"
 
 if [ -t 0 ]; then
   read -p "Do you also want to remove ${INSTALL_DIR}? [y/N]: " -r confirm
@@ -60,4 +60,4 @@ else
   echo "Non-interactive session detected; leaving ${INSTALL_DIR} intact unless manually removed."
 fi
 
-echo "[OK] Atlas uninstallation complete."
+echo "[OK] Shaida uninstallation complete."

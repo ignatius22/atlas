@@ -1,16 +1,16 @@
-# Atlas Product Plan
+# Shaida Product Plan
 
 _As of 20 Oct 2026 · Ignatius Sani_
 
 ## Summary
 
-Atlas becomes **the backup tool that proves your restores work**: a free open-source agent for Docker VPS hosts, plus a paid hosted service that watches every server, runs restore drills on a schedule, and tells you the moment recovery is at risk.
+Shaida becomes **the backup tool that proves your restores work**: a free open-source agent for Docker VPS hosts, plus a paid hosted service that watches every server, runs restore drills on a schedule, and tells you the moment recovery is at risk.
 
-The bet: indie hackers, small SaaS teams and agencies running apps on Hetzner, DigitalOcean or Contabo will pay a small monthly fee for certainty, not for storage. Existing tools sell "we copy your data somewhere." Atlas sells "we prove you can get it back, and we never hold your keys."
+The bet: indie hackers, small SaaS teams and agencies running apps on Hetzner, DigitalOcean or Contabo will pay a small monthly fee for certainty, not for storage. Existing tools sell "we copy your data somewhere." Shaida sells "we prove you can get it back, and we never hold your keys."
 
-## Where Atlas is today
+## Where Shaida is today
 
-Atlas v1.1 is a working Bash + Python toolkit that already runs production backups for our own apps; all 9 test suites pass (about 150 assertions).
+Shaida v1.1 is a working Bash + Python toolkit that already runs production backups for our own apps; all 9 test suites pass (about 150 assertions).
 
 **What already works and is genuinely good:**
 
@@ -24,7 +24,7 @@ Atlas v1.1 is a working Bash + Python toolkit that already runs production backu
 
 | Claim | Reality | Fix |
 | --- | --- | --- |
-| "Atlas verifies backups can be restored" | Restore drills only run by hand; nothing schedules them | Scheduled drills via a second systemd timer |
+| "Shaida verifies backups can be restored" | Restore drills only run by hand; nothing schedules them | Scheduled drills via a second systemd timer |
 | Schema and row-count validation | Test restore only checks the SQL ran without errors | Compare table list and row counts to a snapshot taken at dump time |
 | MariaDB support | `backup.sh` rejects anything but Postgres | Add MySQL/MariaDB adapter |
 | Application-agnostic | No volume or file backups; our app names and nginx configs are hardcoded in the repo | Volume backups; strip personal infra and defaults |
@@ -65,7 +65,7 @@ The market splits into hosted backup services that copy data on a schedule and f
 
 ## Positioning and differentiation
 
-**Positioning line:** *Atlas proves your VPS backups restore — every day, automatically, without ever holding your keys.*
+**Positioning line:** *Shaida proves your VPS backups restore — every day, automatically, without ever holding your keys.*
 
 ```mermaid
 quadrantChart
@@ -76,7 +76,7 @@ quadrantChart
     quadrant-2 Self-hosted tools
     quadrant-3 Hosted backup services
     quadrant-4 Cloud-native verification
-    Atlas: [0.72, 0.82]
+    Shaida: [0.72, 0.82]
     restic / Borg / pgBackRest: [0.12, 0.85]
     Coolify / Dokploy backups: [0.15, 0.72]
     Databasus: [0.42, 0.62]
@@ -99,11 +99,11 @@ Four things separate us, and every roadmap item should strengthen one of them:
 
 ## Product shape
 
-Atlas ships as two parts: a free, Apache-2.0-licensed **agent** that does all the work on the server, and a paid **Atlas Cloud** that watches, schedules and reports across servers. The free agent is complete for one server; Cloud is what you pay for once you can't afford to check it yourself.
+Shaida ships as two parts: a free, Apache-2.0-licensed **agent** that does all the work on the server, and a paid **Shaida Cloud** that watches, schedules and reports across servers. The free agent is complete for one server; Cloud is what you pay for once you can't afford to check it yourself.
 
-**Atlas Agent (open source):** a single install command; backs up Postgres, MySQL/MariaDB, MongoDB, Redis and Docker volumes; encrypts with `age`; syncs to any S3-compatible bucket with the durability gate; runs scheduled restore drills; local CLI, doctor and Discord/Slack/email alerts. Auto-detects databases in running Compose, Coolify and Dokploy stacks.
+**Shaida Agent (open source):** a single install command; backs up Postgres, MySQL/MariaDB, MongoDB, Redis and Docker volumes; encrypts with `age`; syncs to any S3-compatible bucket with the durability gate; runs scheduled restore drills; local CLI, doctor and Discord/Slack/email alerts. Auto-detects databases in running Compose, Coolify and Dokploy stacks.
 
-**Atlas Cloud (paid):** the agent sends signed heartbeats and run reports — status, sizes, checksums, drill results — never data.
+**Shaida Cloud (paid):** the agent sends signed heartbeats and run reports — status, sizes, checksums, drill results — never data.
 
 | Capability | Agent (free) | Cloud (paid) |
 | --- | --- | --- |
@@ -135,13 +135,13 @@ Regional pricing (Nigeria, India and other emerging markets) at about 50% off is
 
 ## Roadmap
 
-We spend November making Atlas's existing promises true, then earn the right to charge through design partners before a public launch in April 2027.
+We spend November making Shaida's existing promises true, then earn the right to charge through design partners before a public launch in April 2027.
 
 | Phase | When | Scope | Gate to move on |
 | --- | --- | --- | --- |
 | **0 · Make the claims true** | Nov 2026 · 4 weeks | Scheduled restore drills with table and row-count checks; strip personal infra and hardcoded apps; remove `eval`; fix version; one dashboard; fix test permissions and the status-page key scan | Drills pass daily on our own servers for 2 weeks |
 | **1 · Agent v2** | Dec 2026 – Jan 2027 | One-line installer; auto-detect Compose, Coolify, Dokploy stacks; MySQL/MariaDB, MongoDB, Redis and Docker volume backups; email alerts; signed heartbeat to a Cloud endpoint (opt-in) | 10 design partners running it in production |
-| **2 · Atlas Cloud MVP** | Feb – Mar 2027 | Multi-server dashboard, Recovery Score, drill history; missed-heartbeat and failed-drill alerts from outside the server; billing via Paddle or Lemon Squeezy, Solo and Pro plans | 5 design partners pay; no data-loss bugs found |
+| **2 · Shaida Cloud MVP** | Feb – Mar 2027 | Multi-server dashboard, Recovery Score, drill history; missed-heartbeat and failed-drill alerts from outside the server; billing via Paddle or Lemon Squeezy, Solo and Pro plans | 5 design partners pay; no data-loss bugs found |
 | **3 · Launch and grow** | Apr 2027 onward | Show HN, r/selfhosted, Product Hunt; Coolify and Dokploy templates; monthly DR reports, agency workspaces, team roles; agent rewritten as a single Go binary | — |
 
 Each gate must pass before the next phase starts; if a gate slips, the phase after it waits rather than shipping on a weaker foundation. Phase 0 is the work we can start immediately:
@@ -157,7 +157,7 @@ Each gate must pass before the next phase starts; if a gate slips, the phase aft
 
 We win first customers where VPS self-hosters already gather, using our own production use as the proof.
 
-1. **Design partners (10 people, free).** Hand-pick indie hackers and agencies running Coolify, Dokploy or plain Compose. Install Atlas with them, watch them use it, and convert them to paid at launch. Our own apps are customer zero.
+1. **Design partners (10 people, free).** Hand-pick indie hackers and agencies running Coolify, Dokploy or plain Compose. Install Shaida with them, watch them use it, and convert them to paid at launch. Our own apps are customer zero.
 2. **Content that ranks for fear.** Write posts on Medium, dev.to and the docs site: "Your Coolify backups aren't verified", "How I lost a database with a passing backup", "Restore-testing Postgres on a $5 VPS". Each ends with the one-line install.
 3. **Integrations as distribution.** Publish a Coolify and Dokploy one-click template and a guide in their communities; their docs already admit backups are unverified.
 4. **Launch.** Show HN and r/selfhosted for the open-source agent; Product Hunt and Indie Hackers for Cloud a few weeks later, each with a live demo dashboard.
@@ -188,7 +188,7 @@ The free agent is the top of the funnel; the in-product nudge is the moment the 
 
 - Agent stays Bash with a Go rewrite later, or start Go now?
 - Do agencies really pay for client-facing DR reports? Ask in the first 10 design-partner calls.
-- Brand: keep "Atlas" (crowded name) or rename before launch?
+- Brand: keep "Shaida" (crowded name) or rename before launch?
 - Solo at $9, or free for one server and charge from Pro?
 
 ## Sources

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# Atlas Production Template — Application Rollback Engine (Hardened V1)
+# Shaida Production Template — Application Rollback Engine (Hardened V1)
 # ==============================================================================
 # Usage:
 #   APP=myapp ./scripts/rollback.sh
@@ -19,10 +19,10 @@ CUSTOM_CONFIG=""
 
 print_usage() {
   cat << EOF
-Atlas Application Rollback Engine (V1 Hardened)
+Shaida Application Rollback Engine (V1 Hardened)
 
 LIMITATIONS & ARCHITECTURE NOTICE:
-  Atlas V1 rollback operates by reverting the application Git repository to a
+  Shaida V1 rollback operates by reverting the application Git repository to a
   known healthy commit or tag (default: HEAD~1) and rebuilding the container stack.
   
   IMPORTANT: In-place container recreation causes a brief service restart window.
@@ -115,7 +115,7 @@ if ! validate_app_name "${APP_TARGET}"; then
 fi
 
 log_info "=================================================="
-log_info "Atlas Rollback Engine"
+log_info "Shaida Rollback Engine"
 log_info "Application: ${APP_TARGET}"
 log_info "Started At:  $(iso_timestamp)"
 log_info "=================================================="

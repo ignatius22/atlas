@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# Atlas Production Template — Application Health Check Engine (Hardened V1)
+# Shaida Production Template — Application Health Check Engine (Hardened V1)
 # ==============================================================================
 # Usage:
 #   APP=myapp ./scripts/health-check.sh
@@ -22,7 +22,7 @@ CUSTOM_CONFIG=""
 
 print_usage() {
   cat << EOF
-Atlas Health Check Engine (V1 Hardened)
+Shaida Health Check Engine (V1 Hardened)
 
 Usage:
   $(basename "$0") [options]

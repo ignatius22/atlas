@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# Atlas Production Template — Common Shell Library
+# Shaida Production Template — Common Shell Library
 # ==============================================================================
-# Sourced by all Atlas scripts for consistent logging, config lookup,
+# Sourced by all Shaida scripts for consistent logging, config lookup,
 # input validation, and PyYAML preflight verification.
 # ==============================================================================
 
@@ -129,7 +129,7 @@ check_pyyaml_dependency() {
   fi
 }
 
-# Find Atlas Application Registry Config File
+# Find Shaida Application Registry Config File
 find_apps_config() {
   if [ -n "${ATLAS_CONFIG_FILE:-}" ] && [ -f "${ATLAS_CONFIG_FILE}" ]; then
     echo "${ATLAS_CONFIG_FILE}"
@@ -150,7 +150,7 @@ find_apps_config() {
   return 1
 }
 
-# Find Atlas Backup Config File
+# Find Shaida Backup Config File
 find_backup_config() {
   if [ -n "${ATLAS_BACKUP_CONFIG_FILE:-}" ] && [ -f "${ATLAS_BACKUP_CONFIG_FILE}" ]; then
     echo "${ATLAS_BACKUP_CONFIG_FILE}"

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# Atlas Test Suite — atlas discover
+# Shaida Test Suite — shaida discover
 # ==============================================================================
 # Starts labeled containers that look like real Compose projects, then checks
 # what discover proposes and that --write produces a config backup.sh accepts.
@@ -27,7 +27,7 @@ cleanup() {
 }
 trap cleanup EXIT
 
-printf "\n\033[1m=== atlas discover Tests ===\033[0m\n"
+printf "\n\033[1m=== shaida discover Tests ===\033[0m\n"
 
 # Pure logic, no Docker needed: with two containers on a database image, the
 # one that owns the data directory is the database.

@@ -1,5 +1,5 @@
 # ==============================================================================
-# Atlas Production Template — Containerized Nginx Gateway Service Block
+# Shaida Production Template — Containerized Nginx Gateway Service Block
 # ==============================================================================
 # Use this service if you run Nginx as a containerized edge gateway instead of host Nginx.
 # ==============================================================================

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# Atlas Test Suite — MongoDB Backup, Restore Drill & Production Restore
+# Shaida Test Suite — MongoDB Backup, Restore Drill & Production Restore
 # ==============================================================================
 # Runs end to end against mongo:7 with authentication, when a Docker daemon is
 # reachable and the image can be pulled. In CI it runs in the PG_VERSION=16

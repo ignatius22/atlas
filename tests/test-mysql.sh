@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# Atlas Test Suite — MySQL / MariaDB Backup & Restore Drill Tests
+# Shaida Test Suite — MySQL / MariaDB Backup & Restore Drill Tests
 # ==============================================================================
 # Parser unit tests always run. End-to-end tests (backup.sh -> drill -> real
 # production restore) run against mariadb:11 and mysql:8.4 when a Docker

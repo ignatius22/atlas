@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# Atlas Test Suite — PyYAML Configuration Reader Tests
+# Shaida Test Suite — PyYAML Configuration Reader Tests
 # ==============================================================================
 # Tests edge cases, colons, hashes in strings/passwords, multiline strings,
 # hyphenated keys, and malformed syntax.
@@ -60,7 +60,7 @@ assert_exit_code() {
   fi
 }
 
-printf "\n\033[1m\033[34m=== Running Atlas PyYAML Configuration Reader Tests ===\033[0m\n\n"
+printf "\n\033[1m\033[34m=== Running Shaida PyYAML Configuration Reader Tests ===\033[0m\n\n"
 
 # Test 1: URLs containing colons and query parameters
 URL_TEST_FILE="${TMP_DIR}/test_url.yml"
@@ -182,7 +182,7 @@ assert_output_equals "overwritten_value" \
   "Handles duplicate key mapping predictably according to YAML 1.2 spec"
 
 # ------------------------------------------------------------------------------
-# atlas config validate and atlas status
+# atlas config validate and shaida status
 # ------------------------------------------------------------------------------
 printf "\n\033[1m=== Config Validation ===\033[0m\n"
 printf 'apps:\n  "shop;rm -rf":\n    database: {type: oracle, container: "db$(x)"}\n    files: {paths: [relative/dir]}\n' > "${TMP_DIR}/bad.yml"
@@ -199,9 +199,9 @@ else
   printf "  \033[31m✗ FAIL\033[0m: example config: %s\n" "$(cat "${TMP_DIR}/ok.out")"; FAILED=$((FAILED + 1))
 fi
 if ATLAS_BACKUP_DIR="${TMP_DIR}/none" ATLAS_CONFIG_FILE="${ATLAS_ROOT}/config/apps.example.yml" "${ATLAS_ROOT}/bin/atlas" status | python3 -I -c 'import json,sys; r=json.load(sys.stdin); assert r["event"] == "status" and "example-app: configured but has no backups yet" in r["problems"], r'; then
-  printf "  \033[32m✓ PASS\033[0m: atlas status reports configured apps and their problems\n"; PASSED=$((PASSED + 1))
+  printf "  \033[32m✓ PASS\033[0m: shaida status reports configured apps and their problems\n"; PASSED=$((PASSED + 1))
 else
-  printf "  \033[31m✗ FAIL\033[0m: atlas status\n"; FAILED=$((FAILED + 1))
+  printf "  \033[31m✗ FAIL\033[0m: shaida status\n"; FAILED=$((FAILED + 1))
 fi
 
 # ------------------------------------------------------------------------------

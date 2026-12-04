@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Where Atlas keeps local backups. The one place that decides it.
+"""Where Shaida keeps local backups. The one place that decides it.
 
 Every script that reads or writes archives (backup, sync, drill, restore,
 heartbeat, dashboard, doctor) must use this, so they can never disagree. When

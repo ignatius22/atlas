@@ -1,4 +1,4 @@
-name: Deploy Atlas to VPS
+name: Deploy Shaida to VPS
 
 on:
   push:
@@ -34,7 +34,7 @@ jobs:
           envs: GITHUB_SHA
           script: |
             set -Eeuo pipefail
-            echo "=== Starting Atlas VPS Deployment ==="
+            echo "=== Starting Shaida VPS Deployment ==="
             echo "Logged in as: $(whoami)"
             sudo chown -R "$(whoami):$(whoami)" /opt/atlas || true
             sudo chmod -R u+rwX /opt/atlas/.git || true
@@ -56,4 +56,4 @@ jobs:
               sudo systemctl restart atlas-dashboard
               echo "Restarted atlas-dashboard"
             fi
-            echo "=== Atlas VPS Deployment Complete ==="
+            echo "=== Shaida VPS Deployment Complete ==="

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-atlas discover: propose apps.yml entries from the containers running on this host.
+shaida discover: propose apps.yml entries from the containers running on this host.
 
 Groups containers by Docker Compose project (Coolify and Dokploy deploy with
 Compose too). For each project it proposes:

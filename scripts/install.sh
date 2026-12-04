@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# Atlas V1 — Linux / macOS Installation Script
+# Shaida V1 — Linux / macOS Installation Script
 # ==============================================================================
 set -Eeuo pipefail
 
@@ -11,7 +11,7 @@ INSTALL_DIR="${ATLAS_INSTALL_DIR:-/opt/atlas}"
 BIN_LINK="${ATLAS_BIN_LINK:-/usr/local/bin/atlas}"
 SYSTEMD_DIR="${ATLAS_SYSTEMD_DIR:-/etc/systemd/system}"
 
-echo "Installing Atlas V1 to ${INSTALL_DIR}..."
+echo "Installing Shaida V1 to ${INSTALL_DIR}..."
 
 # Validate that source unit files exist before attempting installation
 if [ ! -f "${SOURCE_ROOT}/systemd/atlas-backup.service" ] || [ ! -f "${SOURCE_ROOT}/systemd/atlas-backup.timer" ] \
@@ -38,6 +38,9 @@ fi
 mkdir -p "$(dirname "${BIN_LINK}")"
 ln -sf "${INSTALL_DIR}/bin/atlas" "${BIN_LINK}"
 chmod +x "${BIN_LINK}"
+# The product is now called Shaida: `shaida` is the command, and `atlas` keeps
+# working for scripts and servers set up before the rename.
+ln -sf "${INSTALL_DIR}/bin/atlas" "$(dirname "${BIN_LINK}")/shaida"
 
 # Install systemd unit files if systemd directory is accessible or on systemd hosts
 if [ -d "${SYSTEMD_DIR}" ] || [ -n "${ATLAS_SYSTEMD_DIR:-}" ] || command -v systemctl >/dev/null 2>&1; then
@@ -100,4 +103,4 @@ if [ ! -f "${INSTALL_DIR}/systemd/atlas-backup.service" ] || [ ! -f "${INSTALL_D
   exit 1
 fi
 
-echo "[OK] Atlas installed successfully. Run 'atlas init' to get started."
+echo "[OK] Shaida installed successfully. Run 'atlas init' to get started."

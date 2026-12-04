@@ -1,5 +1,5 @@
 [Unit]
-Description=Atlas Automated Database Backup and Off-Site Sync
+Description=Shaida Automated Database Backup and Off-Site Sync
 Documentation=https://github.com/ignatius22/atlas
 After=network-online.target docker.service
 Wants=network-online.target docker.service

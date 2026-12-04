@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# Atlas Test Suite — Off-Site Disaster Recovery & Encryption Tests (V1.1)
+# Shaida Test Suite — Off-Site Disaster Recovery & Encryption Tests (V1.1)
 # ==============================================================================
 
 set -Eeuo pipefail
@@ -68,7 +68,7 @@ cat << 'EOF_SQL' > "${MOCK_SQL}"
 -- PostgreSQL database dump
 SET statement_timeout = 0;
 CREATE TABLE test_table (id serial primary key, name text);
-INSERT INTO test_table VALUES (1, 'Atlas DR Test');
+INSERT INTO test_table VALUES (1, 'Shaida DR Test');
 EOF_SQL
 
 MOCK_ARCHIVE="${TMP_DIR}/backups/testapp/testapp-20260824T120000Z.sql.gz"

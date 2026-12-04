@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# Atlas V1.1 - Web Dashboard Launcher
+# Shaida V1.1 - Web Dashboard Launcher
 # ==============================================================================
 set -euo pipefail
 
@@ -16,7 +16,7 @@ if [ -z "${TOKEN}" ] && [ -f "${ATLAS_DIR}/.env" ]; then
 fi
 
 if [ -z "${TOKEN}" ]; then
-  echo "Error: ATLAS_DASHBOARD_TOKEN is required to start the Atlas Dashboard." >&2
+  echo "Error: ATLAS_DASHBOARD_TOKEN is required to start the Shaida Dashboard." >&2
   echo "Set ATLAS_DASHBOARD_TOKEN in your environment or in ${ATLAS_DIR}/.env." >&2
   exit 1
 fi
@@ -26,7 +26,7 @@ export ATLAS_DASHBOARD_HOST="${HOST}"
 export ATLAS_DASHBOARD_TOKEN="${TOKEN}"
 
 echo "=================================================="
-echo " Starting Atlas V1.1 Production Web Dashboard"
+echo " Starting Shaida V1.1 Production Web Dashboard"
 echo " Host: http://${HOST}:${PORT}"
 echo " Bound to: ${HOST} (local access only)"
 echo " Authentication: ATLAS_DASHBOARD_TOKEN verified"

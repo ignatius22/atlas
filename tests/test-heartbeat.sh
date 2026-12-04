@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# Atlas Test Suite — Heartbeat (External Watchdog) Tests
+# Shaida Test Suite — Heartbeat (External Watchdog) Tests
 # ==============================================================================
 set -Eeuo pipefail
 

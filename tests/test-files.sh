@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# Atlas Test Suite — File & Volume Backup Tests
+# Shaida Test Suite — File & Volume Backup Tests
 # ==============================================================================
 # Unit tests for scripts/lib/files_backup.py always run. The end-to-end flow
 # (backup.sh -> sync-offsite.sh -> drill.sh -> restore-files.sh with a real
@@ -149,9 +149,9 @@ EOF
 
     if ${SUDO} env ATLAS_CONFIG_FILE="${ATLAS_CONFIG_FILE}" "${ATLAS_ROOT}/bin/atlas" restore files "${APP}" --to="${WORK}/restored" > "${WORK}/rf.log" 2>&1 \
       && ${SUDO} diff -r "${MOUNT}" "${WORK}/restored/volumes/${VOLUME}" > /dev/null; then
-      pass "atlas restore files restores the volume byte for byte into a new directory"
+      pass "shaida restore files restores the volume byte for byte into a new directory"
     else
-      fail "atlas restore files: $(tail -n 3 "${WORK}/rf.log")"
+      fail "shaida restore files: $(tail -n 3 "${WORK}/rf.log")"
     fi
     ${SUDO} rm -rf "${WORK}/restored" 2> /dev/null || true
     ${SUDO} rm -rf "/var/backups/${APP}" "/var/backups/offsite-mock/atlas-backups/${APP}" 2> /dev/null || true

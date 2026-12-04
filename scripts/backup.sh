@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# Atlas Production Template — Database Backup Engine (Hardened V1)
+# Shaida Production Template — Database Backup Engine (Hardened V1)
 # ==============================================================================
 # Usage:
 #   APP=myapp ./scripts/backup.sh
@@ -26,7 +26,7 @@ CUSTOM_CONFIG=""
 
 print_usage() {
   cat << EOF
-Atlas Database Backup Engine (V1 Hardened)
+Shaida Database Backup Engine (V1 Hardened)
 
 Usage:
   $(basename "$0") [options]
@@ -115,7 +115,7 @@ check_pyyaml_dependency
 
 # One backup run at a time (kernel lock: released automatically if this process dies)
 if ! acquire_atlas_lock backup; then
-  log_error "Another Atlas backup process is currently running (lock: ${ATLAS_LOCK_FILE}). Exiting."
+  log_error "Another Shaida backup process is currently running (lock: ${ATLAS_LOCK_FILE}). Exiting."
   exit 1
 fi
 
@@ -563,7 +563,7 @@ if [ "${ALL_APPS}" = "true" ]; then
   
   if [ "${failures}" -gt 0 ]; then
     log_error "Backup run completed with ${failures} failure(s)."
-    send_atlas_notification "FAILURE" "Atlas Batch Backup Failed" "Backup run completed with ${failures} failure(s) on host \`$(hostname)\`." || true
+    send_atlas_notification "FAILURE" "Shaida Batch Backup Failed" "Backup run completed with ${failures} failure(s) on host \`$(hostname)\`." || true
     record_scheduler_run_result "failure" || true
     exit 1
   fi

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# Atlas Production Template - Unified Notification & Alerting Library (V1.1)
+# Shaida Production Template - Unified Notification & Alerting Library (V1.1)
 # ==============================================================================
 # Dispatches alerts to webhooks (Discord, Slack, Telegram, Generic Webhook)
 # Ensures zero credentials, tokens, webhook URLs, or sensitive payload data are leaked.
@@ -107,7 +107,7 @@ print(json.dumps(payload))
 # ------------------------------------------------------------------------------
 send_atlas_notification() {
   local status="${1:-INFO}"
-  local title="${2:-Atlas Notification}"
+  local title="${2:-Shaida Notification}"
   local details="${3:-No details provided.}"
 
   # Keep success notifications disabled by default

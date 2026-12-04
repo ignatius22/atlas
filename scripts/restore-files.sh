@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# Atlas — Restore Files and Volumes
+# Shaida — Restore Files and Volumes
 # ==============================================================================
 # Extracts a files archive into a NEW directory. It never writes into live
 # volumes or app directories: you review the restored copy, then move it in.
@@ -20,7 +20,7 @@ TARGET_DIR=""
 
 print_usage() {
   cat << EOF
-Atlas Files Restore
+Shaida Files Restore
 
 Usage:
   $(basename "$0") --app=APP_NAME [--file=ARCHIVE] [--to=DIR]

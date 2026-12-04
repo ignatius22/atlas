@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# Atlas Adversarial & Failure-Path Test Suite
+# Shaida Adversarial & Failure-Path Test Suite
 # ==============================================================================
 # Tests edge cases, malicious inputs, failure propagation, corrupted archives,
-# and safety abort mechanisms across Atlas V1 engines.
+# and safety abort mechanisms across Shaida V1 engines.
 # ==============================================================================
 set -Eeuo pipefail
 
@@ -38,7 +38,7 @@ assert_exit_code() {
   fi
 }
 
-printf "\n\033[1m\033[35m=== Running Atlas Adversarial & Failure-Path Tests ===\033[0m\n\n"
+printf "\n\033[1m\033[35m=== Running Shaida Adversarial & Failure-Path Tests ===\033[0m\n\n"
 
 # ------------------------------------------------------------------------------
 # 1. Malicious Input & Command Injection Tests
