@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# Atlas Test Suite — Regression tests for the November 2026 audit findings
+# Shaida Test Suite — Regression tests for the November 2026 audit findings
 # ==============================================================================
 #   1. One backup directory for every script (atlas_paths.py)
 #   2. A drill that finds no backups fails instead of exiting 0

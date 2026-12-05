@@ -1,8 +1,8 @@
-# Atlas Dashboard
+# Shaida Dashboard
 
 The dashboard answers one question: **could every app on this server be recovered right now?**
 
-Each app is shown as a chain of custody. A backup has to be dumped, checksummed, encrypted, confirmed in offsite storage and restore-tested before Atlas calls it recoverable. A broken link shows exactly where recovery is at risk.
+Each app is shown as a chain of custody. A backup has to be dumped, checksummed, encrypted, confirmed in offsite storage and restore-tested before Shaida calls it recoverable. A broken link shows exactly where recovery is at risk.
 
 ## How it fits together
 

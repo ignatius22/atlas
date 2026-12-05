@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shaida</title>
+<meta name="description" content="Shaida restores your server backups every night and checks every table came back. Encrypted offsite copies, keys only you hold, and a monthly report you can hand to a client.">
+<meta property="og:title" content="Shaida: backups you can prove">
+<meta property="og:description" content="A backup is only real once it has been restored. Shaida restores yours every night and keeps the record.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://shaida.codecraftie.com/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23101a2b'/%3E%3Crect x='6' y='6' width='8' height='8' fill='%232438c7'/%3E%3Crect x='18' y='6' width='8' height='8' fill='%232438c7'/%3E%3Crect x='6' y='18' width='8' height='8' fill='%232438c7'/%3E%3Crect x='18' y='18' width='8' height='8' fill='none' stroke='%23e8edf4' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..800&family=IBM+Plex+Mono:wght@400;500&family=Public+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  /* A register you could hand to a client: cool paper, navy ink, one seal blue.
+     Condensed display type like a printed form; figures in monospace like a ledger.
+     Layout: an asymmetric two-column hero (claim + register specimen), then ruled sections. */
+  :root {
+    --paper: #f2f4f7;
+    --sheet: #ffffff;
+    --ink: #101a2b;
+    --muted: #5b6678;
+    --line: #d6dce4;
+    --seal: #2438c7;
+    --bad: #bf3227;
+    --display: "Archivo", "Archivo Narrow", "Arial Narrow", system-ui, sans-serif;
+    --body: "Public Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --max: 1120px;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --paper: #0d121a; --sheet: #141b26; --ink: #e8edf4; --muted: #9aa5b5; --line: #263142; --seal: #93a4ff; --bad: #ff7d70;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --paper: #0d121a; --sheet: #141b26; --ink: #e8edf4; --muted: #9aa5b5; --line: #263142; --seal: #93a4ff; --bad: #ff7d70;
+    color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.6 var(--body); font-variant-numeric: tabular-nums; }
+  a { color: var(--seal); text-underline-offset: 3px; }
+  :focus-visible { outline: 2px solid var(--seal); outline-offset: 3px; }
+  .wrap { max-width: var(--max); margin: 0 auto; padding: 0 clamp(16px, 4vw, 32px); }
+  h1, h2, h3 { font-family: var(--display); font-stretch: 78%; font-weight: 750; line-height: 1.02; letter-spacing: 0.005em; text-wrap: balance; margin: 0; }
+  .mono { font-family: var(--mono); }
+  .label { font-family: var(--mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+
+  /* Top bar */
+  .top { border-bottom: 1px solid var(--line); }
+  .top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 64px; }
+  .word { font-family: var(--display); font-stretch: 80%; font-weight: 800; font-size: 22px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink); text-decoration: none; display: flex; align-items: center; gap: 10px; }
+  .word i { display: grid; grid-template-columns: 7px 7px; gap: 2px; }
+  .word i b { width: 7px; height: 7px; background: var(--seal); display: block; }
+  .word i b:last-child { background: none; box-shadow: inset 0 0 0 1.5px var(--ink); }
+  nav { display: flex; gap: 22px; font-size: 15px; }
+  nav a { color: var(--muted); text-decoration: none; }
+  nav a:hover { color: var(--ink); }
+
+  /* Hero */
+  .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); gap: clamp(28px, 5vw, 64px); align-items: center; padding: clamp(40px, 7vw, 88px) 0 clamp(40px, 6vw, 72px); }
+  .hero h1 { font-size: clamp(44px, 7vw, 84px); text-transform: uppercase; }
+  .lead { font-size: 19px; color: var(--muted); max-width: 34em; margin: 22px 0 28px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .btn { display: inline-flex; align-items: center; height: 46px; padding: 0 20px; font-weight: 600; font-size: 15px; text-decoration: none; border: 1.5px solid var(--ink); color: var(--ink); }
+  .btn.primary { background: var(--ink); color: var(--paper); }
+  .btn:hover { border-color: var(--seal); }
+  .meaning { margin-top: 26px; font-size: 15px; color: var(--muted); max-width: 30em; }
+  .meaning b { color: var(--ink); }
+
+  /* The register specimen */
+  .sheet { background: var(--sheet); border: 1px solid var(--line); border-top: 4px solid var(--ink); padding: 22px clamp(16px, 3vw, 26px) 18px; }
+  .sheet-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+  .sheet h2 { font-size: 26px; text-transform: uppercase; margin-top: 4px; }
+  .stamp { font-family: var(--mono); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; padding: 4px 8px; border: 2px solid var(--bad); color: var(--bad); white-space: nowrap; }
+  .finding { margin: 14px 0 16px; font-family: var(--display); font-stretch: 92%; font-weight: 600; font-size: 17px; line-height: 1.3; }
+  .reg { display: grid; gap: 6px; }
+  .row { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr) 2.75rem; gap: 10px; align-items: center; }
+  .row + .row { border-top: 1px dashed var(--line); padding-top: 6px; }
+  .row .name { font-weight: 600; font-size: 14px; overflow-wrap: anywhere; }
+  .cells { display: grid; grid-template-columns: repeat(30, minmax(0, 1fr)); gap: 3px; }
+  .cells span { aspect-ratio: 1 / 1; background: var(--seal); display: grid; place-items: center; font: 500 9px/1 var(--mono); }
+  .cells span.x { background: var(--bad); color: var(--sheet); }
+  .cells span.o { background: repeating-linear-gradient(135deg, transparent 0 2px, var(--line) 2px 3px); }
+  .row .tally { font: 13px var(--mono); text-align: right; }
+  .days { font: 9px var(--mono); color: var(--muted); }
+  .days .cells span { background: none; color: var(--muted); }
+  .days .cells span.q { color: transparent; }
+  .sheet-foot { display: flex; justify-content: space-between; gap: 12px; margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 12.5px; color: var(--muted); flex-wrap: wrap; }
+
+  /* Sections */
+  section { border-top: 1px solid var(--line); padding: clamp(48px, 7vw, 80px) 0; }
+  .split { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: clamp(24px, 5vw, 64px); }
+  section h2 { font-size: clamp(32px, 4.5vw, 48px); text-transform: uppercase; }
+  .intro { color: var(--muted); max-width: 30em; margin-top: 16px; }
+
+  /* A night, as a log */
+  .log { list-style: none; margin: 0; padding: 0; border-top: 1.5px solid var(--ink); border-bottom: 1.5px solid var(--ink); }
+  .log li { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); gap: 4px 20px; padding: 16px 0; }
+  .log li + li { border-top: 1px solid var(--line); }
+  .log time { font: 500 15px var(--mono); color: var(--seal); padding-top: 2px; }
+  .log h3 { font-size: 22px; text-transform: uppercase; }
+  .log p { margin: 4px 0 0; color: var(--muted); font-size: 16px; grid-column: 2; }
+
+  /* Printout of a real drill */
+  .printout { margin-top: 28px; background: var(--sheet); border: 1px solid var(--line); border-left: 4px solid var(--seal); padding: 18px 20px; font: 13.5px/1.75 var(--mono); overflow-x: auto; white-space: pre; }
+  .printout .c { color: var(--muted); }
+  .printout .ok { color: var(--seal); font-weight: 500; }
+  .caption { font-size: 14px; color: var(--muted); margin-top: 10px; }
+
+  /* Points as a ruled list */
+  .points { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 40px; margin: 0; }
+  .points div { padding: 20px 0; border-top: 1px solid var(--line); }
+  .points dt { font-family: var(--display); font-stretch: 85%; font-weight: 700; font-size: 20px; text-transform: uppercase; }
+  .points dd { margin: 6px 0 0; color: var(--muted); }
+  .soon { font: 500 11px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); border: 1px solid var(--line); padding: 2px 6px; margin-left: 6px; vertical-align: 3px; white-space: nowrap; }
+
+  .install { margin-top: 22px; background: var(--ink); color: var(--paper); padding: 18px 20px; font: 14px/1.6 var(--mono); overflow-x: auto; white-space: nowrap; }
+  .note { font-size: 15px; color: var(--muted); margin-top: 12px; }
+
+  .close { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr); gap: 32px; align-items: end; }
+  .close h2 { font-size: clamp(36px, 5vw, 60px); }
+  footer { border-top: 1px solid var(--line); padding: 28px 0 44px; font-size: 14px; color: var(--muted); }
+  footer .wrap { display: flex; flex-wrap: wrap; gap: 12px 24px; justify-content: space-between; }
+
+  @media (max-width: 860px) {
+    .hero, .split, .close { grid-template-columns: minmax(0, 1fr); }
+    .points { grid-template-columns: minmax(0, 1fr); }
+    nav a.optional { display: none; }
+  }
+  @media (max-width: 460px) {
+    .row { grid-template-columns: minmax(0, 1fr) 2.5rem; }
+    .row .name { grid-column: 1 / -1; }
+    .days .name { display: none; }
+    .log li { grid-template-columns: minmax(0, 1fr); }
+    .log p { grid-column: 1; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="word" href="/" aria-label="Shaida home"><i aria-hidden="true"><b></b><b></b><b></b><b></b></i>Shaida</a>
+    <nav>
+      <a class="optional" href="#night">How it works</a>
+      <a class="optional" href="#agencies">For agencies</a>
+      <a href="https://github.com/ignatius22/atlas">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap hero">
+    <div>
+      <p class="label">Restore checks for apps on your own servers</p>
+      <h1>A backup is only real once it has been restored.</h1>
+      <p class="lead">Shaida restores every backup into a throwaway copy each night and counts every table against the original. It keeps the record, sends an alert when something slips, and gives you a monthly report you can hand to a client.</p>
+      <div class="actions">
+        <a class="btn primary" href="#start">Protect a server</a>
+        <a class="btn" href="mailto:info@codecraftie.com?subject=Set%20up%20Shaida%20for%20me">Have us set it up</a>
+      </div>
+      <p class="meaning"><b>Shaida</b> is Hausa for <b>witness</b>, or <b>evidence</b>.</p>
+    </div>
+
+    <figure class="sheet" aria-label="Example: a restore register for one client's November">
+      <div class="sheet-head">
+        <div>
+          <p class="label">Backup restore report · example</p>
+          <h2>Kano Freight Ltd</h2>
+        </div>
+        <span class="stamp">Exception</span>
+      </div>
+      <p class="finding">1 restore test failed in November (orders, 14 Nov). Every other night's backup restored in full.</p>
+      <div class="reg">
+        <div class="row days" aria-hidden="true">
+          <span class="name"></span>
+          <span class="cells"><span>1</span><span class="q">2</span><span class="q">3</span><span class="q">4</span><span>5</span><span class="q">6</span><span class="q">7</span><span class="q">8</span><span class="q">9</span><span>10</span><span class="q">11</span><span class="q">12</span><span class="q">13</span><span class="q">14</span><span>15</span><span class="q">16</span><span class="q">17</span><span class="q">18</span><span class="q">19</span><span>20</span><span class="q">21</span><span class="q">22</span><span class="q">23</span><span class="q">24</span><span>25</span><span class="q">26</span><span class="q">27</span><span class="q">28</span><span class="q">29</span><span>30</span></span>
+          <span class="tally">Nights</span>
+        </div>
+        <div class="row"><span class="name">orders</span><span class="cells" aria-label="29 of 30 nights passed; 14 November failed"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span class="x">×</span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span><span class="tally">29/30</span></div>
+        <div class="row"><span class="name">billing</span><span class="cells" aria-label="30 of 30 nights passed"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span><span class="tally">30/30</span></div>
+        <div class="row"><span class="name">uploads</span><span class="cells" aria-label="Watched from 9 November; 22 of 22 nights passed"><span class="o"></span><span class="o"></span><span class="o"></span><span class="o"></span><span class="o"></span><span class="o"></span><span class="o"></span><span class="o"></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span><span class="tally">22/22</span></div>
+      </div>
+      <figcaption class="sheet-foot"><span>Restore tests passed: <b class="mono">81 of 82</b></span><span>Longest gap between backups: <b class="mono">6 h</b></span></figcaption>
+    </figure>
+  </div>
+
+  <section id="night">
+    <div class="wrap split">
+      <div>
+        <p class="label">Every 24 hours</p>
+        <h2>What a night looks like</h2>
+        <p class="intro">A small agent on your server does the work. Nothing connects in to it; it only sends a short report out, with no data and no keys.</p>
+      </div>
+      <div>
+        <ol class="log">
+          <li><time>00:00</time><h3>Back up</h3><p>Each database is dumped from inside its container, and every table's row count is written down. It runs every 6 hours; upload folders are archived too.</p></li>
+          <li><time>00:01</time><h3>Encrypt, then copy offsite</h3><p>Encrypted on the server with your public key, then uploaded to your own bucket (S3, R2 or B2). The server cannot read the copy back; only your private key can, and it never sits there.</p></li>
+          <li><time>03:30</time><h3>Restore and count</h3><p>The newest backup is restored into a throwaway container running your production image, and every table is counted against the original. A failure names the table: “public.users has 1,234 rows, expected 1,300”.</p></li>
+          <li><time>03:31</time><h3>Report</h3><p>The result goes to Shaida Cloud. A failed test, a late backup or a server that goes quiet sends you an alert, and the night is marked in the register.</p></li>
+        </ol>
+        <pre class="printout" aria-label="A real restore test from a production server"><span class="c"># a real result, from one of our production servers</span>
+$ shaida restore drill catalogflow
+  <span class="ok">✓ PASS</span> Database restore executed without errors.
+  <span class="ok">✓ PASS</span> Verified 28 tables, 527 rows match the backup.
+<span class="ok">[SUCCESS]</span> RESTORE DRILL PASSED for 'catalogflow' (4s).
+<span class="ok">[SUCCESS]</span> FILES DRILL PASSED for 'catalogflow': 104 files, 25.1 MB.</pre>
+        <p class="caption">Most backup jobs report success when a file is written. Coolify's own documentation says a successful backup “only proves that Coolify created a file”.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="agencies">
+    <div class="wrap split">
+      <div>
+        <p class="label">For agencies and freelancers</p>
+        <h2>Proof your clients can keep</h2>
+        <p class="intro">When a client's database is lost, you carry it. Shaida gives you the record that it won't be, for each client, every night.</p>
+      </div>
+      <dl class="points">
+        <div><dt>A monthly report per client</dt><dd>Nights tested, restore time, backups taken, the longest gap between backups, offsite copies, site uptime and every incident, with the restore register. Print it or save it as a PDF.</dd></div>
+        <div><dt>A read-only link to share</dt><dd>Your client opens their report on a phone, no account needed. It never shows server addresses or settings, and you can turn it off at any time.</dd></div>
+        <div><dt>All your clients on one page</dt><dd>Each server's apps, newest backup, offsite copy and last restore test, with uptime checks for their sites every minute.</dd></div>
+        <div><dt>Alerts from outside the server <span class="soon">WhatsApp and Telegram next</span></dt><dd>Email today when a backup is late, a test fails or a server goes quiet, and again when it recovers.</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap split">
+      <div>
+        <p class="label">Built to be trusted</p>
+        <h2>Your keys stay yours</h2>
+      </div>
+      <dl class="points">
+        <div><dt>Proof, not exit codes</dt><dd>Row counts are recorded when the backup is taken and checked after every restore. A cut-off dump is rejected.</dd></div>
+        <div><dt>Nothing deleted early</dt><dd>No local backup is removed until its offsite copy is confirmed. If uploads fail for three weeks, you keep three weeks.</dd></div>
+        <div><dt>Fits what you run</dt><dd>PostgreSQL, MySQL, MariaDB and MongoDB, plus Docker volumes and folders. Next to Coolify, Dokploy or plain Docker Compose.</dd></div>
+        <div><dt>Open source</dt><dd>The agent is Bash and Python you can read in an evening, under the Apache 2.0 licence. No inbound ports.</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section id="start">
+    <div class="wrap split">
+      <div>
+        <p class="label">Install</p>
+        <h2>Protect a server</h2>
+      </div>
+      <div>
+        <p class="intro">On a Linux server with Docker, as root. In a few minutes it finds your apps, takes the first backup, restores it to prove it works, and schedules the rest.</p>
+        <div class="install">curl -fsSL https://raw.githubusercontent.com/ignatius22/atlas/master/get.sh | sudo bash</div>
+        <p class="note">Read the installer before you run it: <a href="https://github.com/ignatius22/atlas/blob/master/get.sh">get.sh</a>.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap close">
+      <h2>Want it set up and watched for you?</h2>
+      <div>
+        <p class="intro">We install Shaida on your servers, connect your offsite storage and watch every restore test, then send you and your clients the report each month.</p>
+        <div class="actions" style="margin-top:20px">
+          <a class="btn primary" href="mailto:info@codecraftie.com?subject=Set%20up%20Shaida%20for%20me&amp;body=Hi%2C%20I%27d%20like%20Shaida%20on%20my%20servers.%0A%0AHow%20many%20servers%3A%20%0AWhat%20they%20run%20(databases%2C%20apps)%3A%20%0A">Email info@codecraftie.com</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Shaida, by <a href="https://codecraftie.com">Codecraftie</a></span>
+    <span><a href="https://github.com/ignatius22/atlas">Source</a> · <a href="https://github.com/ignatius22/atlas/blob/master/SECURITY.md">Security</a> · <a href="https://github.com/ignatius22/atlas/blob/master/RECOVERY.md">Recovery guide</a> · Apache 2.0</span>
+  </div>
+</footer>
+</body>
+</html>

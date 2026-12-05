@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """
-Check config/apps.yml against what Atlas actually reads.
+Check config/apps.yml against what Shaida actually reads.
 
 Usage: validate_config.py <apps.yml>
 
 Prints one line per problem and exits 1 if there are errors. Warnings (keys
-Atlas does not read, likely typos) do not fail the check.
+Shaida does not read, likely typos) do not fail the check.
 """
 
 import os
@@ -29,7 +29,7 @@ def check(data):
     if not isinstance(data, dict) or not isinstance(data.get("apps"), dict):
         return ["top level must contain an 'apps:' mapping"], warnings
     if not data["apps"]:
-        warnings.append("no apps configured yet; run: atlas discover --write")
+        warnings.append("no apps configured yet; run: shaida discover --write")
     for name, app in data["apps"].items():
         where = f"apps.{name}"
         if not APP_NAME.match(str(name)):
@@ -38,7 +38,7 @@ def check(data):
             errors.append(f"{where}: must be a mapping")
             continue
         for key in sorted(set(app) - APP_KEYS):
-            warnings.append(f"{where}.{key}: not read by Atlas (typo?)")
+            warnings.append(f"{where}.{key}: not read by Shaida (typo?)")
 
         db = app.get("database")
         if db is not None:
@@ -46,7 +46,7 @@ def check(data):
                 errors.append(f"{where}.database: must be a mapping")
             else:
                 for key in sorted(set(db) - DB_KEYS):
-                    warnings.append(f"{where}.database.{key}: not read by Atlas (typo?)")
+                    warnings.append(f"{where}.database.{key}: not read by Shaida (typo?)")
                 if str(db.get("type", "postgres")).lower() not in DB_TYPES:
                     errors.append(f"{where}.database.type: '{db.get('type')}' is not one of postgres, mysql, mariadb, mongodb")
                 if db.get("backup", True) is not False:
@@ -66,7 +66,7 @@ def check(data):
                 errors.append(f"{where}.files: must be a mapping")
             else:
                 for key in sorted(set(files) - FILES_KEYS):
-                    warnings.append(f"{where}.files.{key}: not read by Atlas (typo?)")
+                    warnings.append(f"{where}.files.{key}: not read by Shaida (typo?)")
                 for key in ("volumes", "paths", "exclude"):
                     if key in files and not (isinstance(files[key], list) and all(isinstance(v, str) for v in files[key])):
                         errors.append(f"{where}.files.{key}: must be a list of strings")

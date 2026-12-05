@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Atlas file and volume backups.
+Shaida file and volume backups.
 
 Archives an app's Docker named volumes and host directories into one
 .tar.gz and writes a manifest describing exactly what went in:

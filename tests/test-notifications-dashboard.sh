@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# Atlas Test Suite — Notifications and Dashboard Tests
+# Shaida Test Suite — Notifications and Dashboard Tests
 # ==============================================================================
 set -Eeuo pipefail
 
@@ -51,7 +51,7 @@ assert_file_not_contains() {
   fi
 }
 
-printf "\n\033[1m=== Running Atlas Notifications & Dashboard Tests ===\033[0m\n"
+printf "\n\033[1m=== Running Shaida Notifications & Dashboard Tests ===\033[0m\n"
 
 # ------------------------------------------------------------------------------
 # SECTION 1: Notifications Library Tests

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# Atlas Test Suite — Doctor Diagnostic Tests
+# Shaida Test Suite — Doctor Diagnostic Tests
 # ==============================================================================
 set -Eeuo pipefail
 
@@ -29,7 +29,7 @@ assert_exit_code() {
   fi
 }
 
-printf "\n\033[1m=== Running Atlas Doctor Tests ===\033[0m\n"
+printf "\n\033[1m=== Running Shaida Doctor Tests ===\033[0m\n"
 
 # Test 1: Help flag returns 0
 assert_exit_code 0 "${ATLAS_ROOT}/bin/doctor --help" "doctor --help returns code 0"

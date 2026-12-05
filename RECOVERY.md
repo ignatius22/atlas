@@ -1,4 +1,4 @@
-# Recovering with Atlas
+# Recovering with Shaida
 
 Pick the case that matches what happened. Each one starts with a test restore, because a restore you have not checked is a guess.
 
@@ -18,7 +18,7 @@ Keep three things somewhere other than the server, for example in your password 
 2. **A copy of `/opt/atlas/.env`**: bucket name, endpoint and credentials.
 3. **A copy of `/opt/atlas/config/apps.yml`**.
 
-Then check once that you can actually decrypt an offsite backup (section 4, step 4, with `--target=test`). This is the one check Atlas cannot run for you, because the key is not on the server.
+Then check once that you can actually decrypt an offsite backup (section 4, step 4, with `--target=test`). This is the one check Shaida cannot run for you, because the key is not on the server.
 
 ## 1. Roll back a database
 
@@ -31,17 +31,17 @@ ls -lt /var/backups/shop/*.sql.gz
 Check it restores, without touching production:
 
 ```bash
-atlas restore drill shop                                         # newest archive
+shaida restore drill shop                                         # newest archive
 ./scripts/restore.sh --app=shop --target=test --file=/var/backups/shop/shop-20261020T060000Z.sql.gz
 ```
 
 Restore it into production:
 
 ```bash
-atlas restore run shop --target=production --file=/var/backups/shop/shop-20261020T060000Z.sql.gz
+shaida restore run shop --target=production --file=/var/backups/shop/shop-20261020T060000Z.sql.gz
 ```
 
-Atlas first takes a safety backup of the current database (so this step can itself be undone), then asks you to type `CONFIRM-RESTORE-TO-PRODUCTION`. How the data is replaced:
+Shaida first takes a safety backup of the current database (so this step can itself be undone), then asks you to type `CONFIRM-RESTORE-TO-PRODUCTION`. How the data is replaced:
 
 - **PostgreSQL:** the dump drops and recreates each object, applied in one transaction that stops at the first error, so a failed restore changes nothing.
 - **MySQL and MariaDB:** the dump drops and recreates each table, stopping at the first error. Tables already restored before an error stay restored.
@@ -62,7 +62,7 @@ cd /srv/shop && docker compose up -d db
 Wait until it accepts connections, then restore the newest local archive as in section 1:
 
 ```bash
-atlas restore run shop --target=production
+shaida restore run shop --target=production
 ```
 
 If the local archives went down with the volume, restore from the bucket instead (section 4, step 4).
@@ -72,8 +72,8 @@ If the local archives went down with the volume, restore from the bucket instead
 Files are restored into a new directory first, never over live data:
 
 ```bash
-atlas restore files shop                          # newest archive, into /var/restore/<archive name>
-atlas restore files shop --to=/var/restore/shop --file=/var/backups/shop/shop-files-20261020T000000Z.tar.gz
+shaida restore files shop                          # newest archive, into /var/restore/<archive name>
+shaida restore files shop --to=/var/restore/shop --file=/var/backups/shop/shop-files-20261020T000000Z.tar.gz
 ```
 
 The checksum is verified before anything is written. The output lists each volume and folder it restored. Look through them, then copy back what you need:
@@ -89,11 +89,11 @@ Add `--delete` to rsync only if you want files created since the backup removed.
 
 ## 4. Rebuild on a new server
 
-Atlas restores your data. Getting your apps running again (code, Compose files, app `.env` files, DNS, TLS) is up to your usual deploy process.
+Shaida restores your data. Getting your apps running again (code, Compose files, app `.env` files, DNS, TLS) is up to your usual deploy process.
 
 1. **Provision a server** with Docker, and point DNS at it when you are ready.
 2. **Start your apps' containers**, including empty databases created with the same container names and credentials as before.
-3. **Install Atlas without the first run**, using the same public key as before:
+3. **Install Shaida without the first run**, using the same public key as before:
 
    ```bash
    curl -fsSL https://raw.githubusercontent.com/ignatius22/atlas/master/get.sh \
@@ -105,14 +105,14 @@ Atlas restores your data. Getting your apps running again (code, Compose files, 
 4. **Check the offsite backup, then restore it.** For each app, list what is in the bucket, test-restore the newest archive, then restore it into production:
 
    ```bash
-   atlas backup list shop
+   shaida backup list shop
    sudo sh -c 'umask 077 && cat > /root/age-key.txt'   # paste the private key, then Ctrl-D
    sudo /opt/atlas/scripts/restore-offsite.sh --app=shop --key-file=/root/age-key.txt --target=test
    sudo /opt/atlas/scripts/restore-offsite.sh --app=shop --key-file=/root/age-key.txt --target=production
    sudo shred -u /root/age-key.txt
    ```
 
-   Use `--file=<name>` to pick an older archive. Atlas copies the key only into a private temporary directory and removes it afterwards. Avoid `ATLAS_AGE_IDENTITY="AGE-SECRET-KEY-..."` on the command line: it lands in your shell history.
+   Use `--file=<name>` to pick an older archive. Shaida copies the key only into a private temporary directory and removes it afterwards. Avoid `ATLAS_AGE_IDENTITY="AGE-SECRET-KEY-..."` on the command line: it lands in your shell history.
 
 5. **Restore files archives** from the bucket by hand (the offsite restore handles databases only). With the bucket settings from `.env`:
 
@@ -121,12 +121,12 @@ Atlas restores your data. Getting your apps running again (code, Compose files, 
    rclone lsf ":s3:my-atlas-backups/atlas-backups/shop/" --recursive | grep files-
    rclone copyto ":s3:my-atlas-backups/atlas-backups/shop/2026/10/shop-files-20261020T000000Z.tar.gz.age" ./shop-files.tar.gz.age
    age -d -i key.txt -o shop-files.tar.gz shop-files.tar.gz.age
-   atlas restore files shop --file="$PWD/shop-files.tar.gz" --to=/var/restore/shop
+   shaida restore files shop --file="$PWD/shop-files.tar.gz" --to=/var/restore/shop
    ```
 
    Then copy the files into place as in section 3.
 
-6. **Turn protection back on:** `sudo systemctl enable --now atlas-backup.timer atlas-drill.timer`, then `atlas restore drill` and `atlas heartbeat send`.
+6. **Turn protection back on:** `sudo systemctl enable --now atlas-backup.timer atlas-drill.timer`, then `shaida restore drill` and `shaida heartbeat send`.
 
 ## 5. After a compromise
 
@@ -135,6 +135,6 @@ Assume everything on the server is known to the attacker: database passwords, th
 1. Rebuild on a new server (section 4) rather than cleaning the old one.
 2. Create new bucket credentials and revoke the old ones. Rotate every database and app secret.
 3. Restore from an archive taken **before** the compromise. Check its contents in a test restore before you trust it.
-4. To keep a compromised server from deleting backups in future, give Atlas a bucket key that can write but not delete, and turn on object lock or versioning in the bucket. Atlas works with both.
+4. To keep a compromised server from deleting backups in future, give Shaida a bucket key that can write but not delete, and turn on object lock or versioning in the bucket. Shaida works with both.
 
 **If the private key is lost** (as opposed to stolen), existing offsite backups cannot be decrypted by anyone. Generate a new keypair with `age-keygen`, put the new public key in `ATLAS_AGE_RECIPIENT`, and run a backup and sync straight away. Local archives on the server are unencrypted and still restorable.

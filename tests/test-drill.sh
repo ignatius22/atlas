@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# Atlas Test Suite — Restore Drill & Backup Manifest Tests
+# Shaida Test Suite — Restore Drill & Backup Manifest Tests
 # ==============================================================================
 # Unit tests for scripts/lib/dump_manifest.py always run.
 # The end-to-end drill (real pg_dump -> backup.sh -> restore drill) runs when a

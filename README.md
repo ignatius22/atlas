@@ -1,11 +1,13 @@
-# Atlas
+# Shaida
 
-**Atlas proves your VPS backups restore: every day, automatically, without ever holding your keys.**
+_Shaida is Hausa for **witness** or **evidence**: Shaida is the witness that your backups restore._
 
-Most backup jobs report "success" when they write a file, not when the file can be restored. [Coolify's own docs](https://coolify.io/docs/databases/backups) put it plainly: "A successful backup only proves that Coolify created a file." Atlas is the step after that. Every night it restores each backup into a throwaway container running your production image, and checks that every table came back with the right number of rows.
+**Shaida proves your VPS backups restore: every day, automatically, without ever holding your keys.**
+
+Most backup jobs report "success" when they write a file, not when the file can be restored. [Coolify's own docs](https://coolify.io/docs/databases/backups) put it plainly: "A successful backup only proves that Coolify created a file." Shaida is the step after that. Every night it restores each backup into a throwaway container running your production image, and checks that every table came back with the right number of rows.
 
 ```text
-$ atlas restore drill glitchtip
+$ shaida restore drill glitchtip
   ✓ PASS Database restore executed without errors.
   ✓ PASS Verified 317 tables, 408,434 rows match the backup.
 [SUCCESS] RESTORE DRILL PASSED for 'glitchtip' (163s).
@@ -16,7 +18,7 @@ $ atlas restore drill glitchtip
 - **It tells you when it can't tell you.** A heartbeat to healthchecks.io (or any dead-man's switch) alerts you when a backup is late, a drill fails, or the server goes quiet.
 - **Fits what you run.** PostgreSQL, MySQL, MariaDB and MongoDB, plus Docker volumes and app folders. Works next to Coolify, Dokploy or plain Docker Compose. Bash and Python you can read in an evening; no inbound ports.
 
-> **Design partners wanted.** We are looking for 10 people running real apps on a VPS to use Atlas free and tell us what breaks. We install it with you on a 30-minute call. [Open an issue titled "Design partner"](https://github.com/ignatius22/atlas/issues/new?title=Design%20partner) and we will get in touch.
+> **Design partners wanted.** We are looking for 10 people running real apps on a VPS to use Shaida free and tell us what breaks. We install it with you on a 30-minute call. [Open an issue titled "Design partner"](https://github.com/ignatius22/atlas/issues/new?title=Design%20partner) and we will get in touch.
 
 ## Install
 
@@ -26,7 +28,7 @@ On the server, as root:
 curl -fsSL https://raw.githubusercontent.com/ignatius22/atlas/master/get.sh | sudo bash
 ```
 
-In a few minutes it installs Atlas to `/opt/atlas`, finds the apps running in Docker, takes the first backup, restores it into a throwaway container to prove it works, and schedules backups every 6 hours plus a daily restore drill. It then lists what is left: offsite storage and a watchdog URL.
+In a few minutes it installs Shaida to `/opt/atlas`, finds the apps running in Docker, takes the first backup, restores it into a throwaway container to prove it works, and schedules backups every 6 hours plus a daily restore drill. It then lists what is left: offsite storage and a watchdog URL.
 
 - **Encryption key.** At a terminal, the installer creates an age keypair, shows you the private key once and keeps only the public key on the server. For your own key or an unattended install, pass `--age-recipient=age1...` (from `age-keygen` on your laptop): `curl -fsSL .../get.sh | sudo bash -s -- --yes --age-recipient=age1...`
 - **Safe to re-run.** Running it again upgrades the code and keeps your `.env`, `config/apps.yml` and dashboard token.
@@ -63,22 +65,22 @@ Local retention deletes an archive only after it is past its retention period **
 
 | Command | What it does |
 | --- | --- |
-| `atlas discover [--write]` | Proposes `apps.yml` entries from running containers; `--write` adds them (a backup copy of the file is kept) |
-| `atlas backup create --all` | Backs up every app now (or name one app instead of `--all`) |
-| `atlas backup sync --all` | Encrypts and uploads every archive not yet confirmed offsite |
-| `atlas backup list myapp` | Lists the offsite archives for an app |
-| `atlas restore drill [myapp]` | Restore-tests the newest backup of one app, or all apps |
-| `atlas restore files myapp --to=DIR` | Extracts an app's files archive into a new directory; never touches live data |
-| `atlas restore run myapp --target=production` | Restores into the production database after a safety backup and a typed confirmation |
-| `atlas status` | Every app's newest backup, offsite copy and last drill, with any problems |
-| `atlas heartbeat send` | Sends the watchdog report now |
-| `atlas doctor` | Read-only check of the host, Docker, backups and timers |
+| `shaida discover [--write]` | Proposes `apps.yml` entries from running containers; `--write` adds them (a backup copy of the file is kept) |
+| `shaida backup create --all` | Backs up every app now (or name one app instead of `--all`) |
+| `shaida backup sync --all` | Encrypts and uploads every archive not yet confirmed offsite |
+| `shaida backup list myapp` | Lists the offsite archives for an app |
+| `shaida restore drill [myapp]` | Restore-tests the newest backup of one app, or all apps |
+| `shaida restore files myapp --to=DIR` | Extracts an app's files archive into a new directory; never touches live data |
+| `shaida restore run myapp --target=production` | Restores into the production database after a safety backup and a typed confirmation |
+| `shaida status` | Every app's newest backup, offsite copy and last drill, with any problems |
+| `shaida heartbeat send` | Sends the watchdog report now |
+| `shaida doctor` | Read-only check of the host, Docker, backups and timers |
 
 Logs: `journalctl -u atlas-backup -n 100` and `journalctl -u atlas-drill -n 100`.
 
 ## Configuration
 
-Apps live in `/opt/atlas/config/apps.yml`. `atlas discover --write` fills it in for you; this is what an entry looks like:
+Apps live in `/opt/atlas/config/apps.yml`. `shaida discover --write` fills it in for you; this is what an entry looks like:
 
 ```yaml
 apps:
@@ -97,7 +99,7 @@ apps:
       retention_days: 7       # default 7
 ```
 
-Database passwords are never stored in Atlas. They are read inside each container from the image's standard variables (`POSTGRES_PASSWORD`, `MYSQL_ROOT_PASSWORD`, `MONGO_INITDB_ROOT_PASSWORD` and their equivalents) and never appear on a command line.
+Database passwords are never stored in Shaida. They are read inside each container from the image's standard variables (`POSTGRES_PASSWORD`, `MYSQL_ROOT_PASSWORD`, `MONGO_INITDB_ROOT_PASSWORD` and their equivalents) and never appear on a command line.
 
 Server settings live in `/opt/atlas/.env` (mode 600):
 
@@ -111,17 +113,17 @@ Server settings live in `/opt/atlas/.env` (mode 600):
 
 ## Recovering from a disaster
 
-On a new server, install Atlas with the same `.env` and `apps.yml`, start your app containers, then restore from the bucket with the private key you kept off the server:
+On a new server, install Shaida with the same `.env` and `apps.yml`, start your app containers, then restore from the bucket with the private key you kept off the server:
 
 ```bash
 # See what is offsite
-atlas backup list myapp
+shaida backup list myapp
 
 # Put the private key in a file only root can read (paste it, then Ctrl-D)
 (umask 077 && cat > /root/age-key.txt)
 
 # Restore the newest offsite backup into a throwaway container first, to check it
-atlas restore test myapp --key-file=/root/age-key.txt
+shaida restore test myapp --key-file=/root/age-key.txt
 
 # Then into production, and remove the key from the server when you are done
 ./scripts/restore-offsite.sh --app=myapp --key-file=/root/age-key.txt --target=production
@@ -130,7 +132,7 @@ shred -u /root/age-key.txt
 
 Don't put the key in a variable on the command line (`ATLAS_AGE_IDENTITY=...`): it is saved in your shell history.
 
-To restore a local archive into production on the same server, use `atlas restore run myapp --target=production`. It takes a safety backup of the current database first and asks you to type `CONFIRM-RESTORE-TO-PRODUCTION`. [RECOVERY.md](RECOVERY.md) covers every case step by step, including files and a compromised server.
+To restore a local archive into production on the same server, use `shaida restore run myapp --target=production`. It takes a safety backup of the current database first and asks you to type `CONFIRM-RESTORE-TO-PRODUCTION`. [RECOVERY.md](RECOVERY.md) covers every case step by step, including files and a compromised server.
 
 ## Dashboard
 
@@ -152,7 +154,7 @@ Viewing needs no token; running a backup, upload or drill from the page asks for
 
 **Why the drill uses the production image.** A dump from Postgres 16 is restored on Postgres 16, not on whatever the test image happens to be. Override it per app with `database.restore_image`.
 
-**What Atlas does not do.** No point-in-time recovery: you can lose up to 6 hours of writes, or more if the server is down. No Kubernetes, managed databases (RDS, Neon, Supabase cloud) or Windows. For point-in-time recovery on a busy Postgres, use a WAL-based tool such as pgBackRest or WAL-G alongside Atlas.
+**What Shaida does not do.** No point-in-time recovery: you can lose up to 6 hours of writes, or more if the server is down. No Kubernetes, managed databases (RDS, Neon, Supabase cloud) or Windows. For point-in-time recovery on a busy Postgres, use a WAL-based tool such as pgBackRest or WAL-G alongside Shaida.
 
 ## Repository layout
 

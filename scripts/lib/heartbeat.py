@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """
-Atlas heartbeat: an external watchdog for this server.
+Shaida heartbeat: an external watchdog for this server.
 
 Builds a status report from what is on disk (no backup data, no keys) and
 sends it to ATLAS_HEARTBEAT_URL. Pointed at a dead-man's-switch service
-(healthchecks.io, Uptime Kuma push, Better Stack heartbeats, or Atlas Cloud),
+(healthchecks.io, Uptime Kuma push, Better Stack heartbeats, or Shaida Cloud),
 you are alerted when:
 
   * a run finds a problem: the report goes to the failure URL, and
-  * nothing arrives at all: the server, its timers or Atlas itself died.
+  * nothing arrives at all: the server, its timers or Shaida itself died.
 
 A server cannot report its own death; this is the part that can.
 
@@ -146,6 +146,8 @@ def build_report(backup_dir, event, exit_code, now=None, configured=None):
                 "passed": bool(drill.get("passed")),
                 "age_hours": round((now - drill["checked_at"]) / 3600, 1),
                 "reason": drill.get("reason") or "",
+                # How long the restore took: the restore time a client is shown.
+                "duration_s": drill.get("duration_s"),
             }
             entry[kind] = state
 

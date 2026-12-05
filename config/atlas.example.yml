@@ -1,5 +1,5 @@
 # ==============================================================================
-# Atlas V1 — Declarative Infrastructure & Disaster Recovery Configuration
+# Shaida V1 — Declarative Infrastructure & Disaster Recovery Configuration
 # ==============================================================================
 version: "1"
 

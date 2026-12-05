@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# Atlas Production Template — Production Preflight & DR Diagnostic Engine
+# Shaida Production Template — Production Preflight & DR Diagnostic Engine
 # ==============================================================================
 # Usage:
 #   /opt/atlas/bin/production-preflight
@@ -78,7 +78,7 @@ if [ "${JSON_MODE}" = "false" ]; then
 EOF
   echo "Timestamp: $(iso_timestamp)"
   echo "Host:      $(hostname)"
-  echo "Atlas Root: ${ATLAS_DIR}"
+  echo "Shaida Root: ${ATLAS_DIR}"
 fi
 
 # ------------------------------------------------------------------------------
@@ -288,9 +288,9 @@ section_header "7. BACKUP SCHEDULING & CRON MIGRATION"
 
 ROOT_CRON="$(crontab -l 2>/dev/null || echo "")"
 if echo "${ROOT_CRON}" | grep -E '^[0-9\*@].*backup\.sh --all' >/dev/null; then
-  check_pass "Atlas unified backup cron schedule is ACTIVE in crontab"
+  check_pass "Shaida unified backup cron schedule is ACTIVE in crontab"
 else
-  check_unproven "Atlas unified cron NOT active (Current RPO governed by legacy nightly cron)"
+  check_unproven "Shaida unified cron NOT active (Current RPO governed by legacy nightly cron)"
 fi
 
 if echo "${ROOT_CRON}" | grep -E '^[0-9\*@].*(backup-catalogflow|backup-sand2keys|vps-backup)\.sh' >/dev/null; then
@@ -350,7 +350,7 @@ if [ "${JSON_MODE}" = "true" ]; then
     --argjson warn "${WARN_COUNT}" \
     --argjson fail "${FAIL_COUNT}" \
     --argjson unproven "${UNPROVEN_COUNT}" \
-    --arg rpo "$([ "${ROOT_CRON}" != "" ] && (echo "${ROOT_CRON}" | grep -q "0 \*/6" && echo "6h (Atlas V1.1)" || echo "24h (Legacy)") || echo "None")" \
+    --arg rpo "$([ "${ROOT_CRON}" != "" ] && (echo "${ROOT_CRON}" | grep -q "0 \*/6" && echo "6h (Shaida V1.1)" || echo "24h (Legacy)") || echo "None")" \
     --arg rto_same_host "<30s (Proven)" \
     --arg rto_cold_vps "20-35m (Estimated)" \
     '{

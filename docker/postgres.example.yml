@@ -1,5 +1,5 @@
 # ==============================================================================
-# Atlas Production Template — Reusable PostgreSQL Service Block
+# Shaida Production Template — Reusable PostgreSQL Service Block
 # ==============================================================================
 # Copy and adapt this block into your application's docker-compose.prod.yml.
 # ==============================================================================

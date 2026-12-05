@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# Atlas Production Template - Automated Off-Site Disaster Recovery Drill (V1.1)
+# Shaida Production Template - Automated Off-Site Disaster Recovery Drill (V1.1)
 # ==============================================================================
 # Performs an end-to-end off-site disaster recovery verification drill using
 # ephemeral encryption keys and disposable PostgreSQL instances.

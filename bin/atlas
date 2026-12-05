@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# Atlas V1 — Unified CLI Entrypoint
+# Shaida V1 — Unified CLI Entrypoint
 # ==============================================================================
 set -Eeuo pipefail
 
@@ -19,17 +19,17 @@ source "${SCRIPTS_DIR}/lib/common.sh"
 
 print_help() {
   cat << 'HELP'
-Atlas — Production Infrastructure & Disaster Recovery for Dockerized Applications
+Shaida — Production Infrastructure & Disaster Recovery for Dockerized Applications
 
 Usage:
-  atlas <command> [subcommand] [options]
+  shaida <command> [subcommand] [options]     ("atlas" works too)
 
 Commands:
-  init                     Initialize Atlas configuration and Age keypair
+  init                     Initialize Shaida configuration and Age keypair
   config validate [file]   Validate config/apps.yml (or the given file)
   doctor                   Run comprehensive infrastructure and security audit
   status                   Show every app's newest backup, offsite copy and last drill
-  version                  Display Atlas version information
+  version                  Display Shaida version information
   
   backup create [app]      Create atomic local PostgreSQL backup
   backup sync [app]        Encrypt with Age and replicate to off-site S3/R2
@@ -80,12 +80,12 @@ normalize_args() {
 
 case "${CMD}" in
   version)
-    echo "Atlas v$(tr -d '[:space:]' < "${ATLAS_DIR}/VERSION" 2>/dev/null || echo unknown)"
+    echo "Shaida v$(tr -d '[:space:]' < "${ATLAS_DIR}/VERSION" 2>/dev/null || echo unknown)"
     exit 0
     ;;
 
   init)
-    echo "=== Atlas V1 Initialization ==="
+    echo "=== Shaida V1 Initialization ==="
     if [ ! -f "${ATLAS_DIR}/atlas.yml" ]; then
       cp "${ATLAS_DIR}/atlas.example.yml" "${ATLAS_DIR}/atlas.yml"
       log_success "Created atlas.yml from template."
@@ -106,7 +106,7 @@ case "${CMD}" in
     else
       log_warn "Age CLI not installed. Install age to generate keypairs."
     fi
-    log_success "Atlas initialized successfully."
+    log_success "Shaida initialized successfully."
     ;;
 
   config)

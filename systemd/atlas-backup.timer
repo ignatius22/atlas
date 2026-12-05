@@ -1,5 +1,5 @@
 [Unit]
-Description=Atlas Automated 6-Hour Database Backup and Off-Site Sync Timer
+Description=Shaida Automated 6-Hour Database Backup and Off-Site Sync Timer
 Documentation=https://github.com/ignatius22/atlas
 
 [Timer]

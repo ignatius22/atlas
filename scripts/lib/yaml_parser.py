@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Atlas Production Template — Standard PyYAML Configuration Reader
+Shaida Production Template — Standard PyYAML Configuration Reader
 """
 
 import sys

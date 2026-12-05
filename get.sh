@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# Atlas one-line installer
+# Shaida one-line installer
 #
 #   curl -fsSL https://raw.githubusercontent.com/ignatius22/atlas/master/get.sh | sudo bash
 #
-# Installs Atlas into /opt/atlas, finds the apps running on this server,
+# Installs Shaida into /opt/atlas, finds the apps running on this server,
 # protects them, and proves the first backup restores. Safe to run again:
 # it upgrades the code and keeps your .env and config/apps.yml.
 #
@@ -77,14 +77,14 @@ parse_args() {
 
 preflight() {
   step "Checking this server"
-  [ "$(uname -s)" = "Linux" ] || die "Atlas runs on Linux servers."
+  [ "$(uname -s)" = "Linux" ] || die "Shaida runs on Linux servers."
   if [ "$(id -u)" -ne 0 ] && [ "${ATLAS_ALLOW_NONROOT:-0}" != 1 ]; then
     die "Run as root: curl -fsSL https://raw.githubusercontent.com/${REPO}/master/get.sh | sudo bash"
   fi
   if command -v docker > /dev/null 2>&1 && docker info > /dev/null 2>&1; then
     info "Docker: $(docker version --format '{{.Server.Version}}' 2> /dev/null || echo running)"
   else
-    warn "Docker is not running. Atlas backs up databases and volumes in Docker containers."
+    warn "Docker is not running. Shaida backs up databases and volumes in Docker containers."
     DISCOVER=0
     FIRST_RUN=0
   fi
@@ -121,7 +121,7 @@ fetch_source() {
     SOURCE="${ATLAS_SOURCE_DIR}"
     return 0
   fi
-  step "Downloading Atlas (${REF})"
+  step "Downloading Shaida (${REF})"
   WORK="$(mktemp -d)"
   local kind="heads"
   [[ "${REF}" =~ ^v[0-9] ]] && kind="tags"
@@ -152,7 +152,7 @@ install_code() {
   chmod +x "${INSTALL_DIR}"/bin/* "${INSTALL_DIR}"/scripts/*.sh 2> /dev/null || true
   local now
   now="$(tr -d '[:space:]' < "${INSTALL_DIR}/VERSION")"
-  if [ -n "${previous}" ]; then info "Atlas ${previous} -> ${now}"; else info "Atlas ${now}"; fi
+  if [ -n "${previous}" ]; then info "Shaida ${previous} -> ${now}"; else info "Shaida ${now}"; fi
 }
 
 # Set KEY=VALUE in .env, replacing an existing line or appending one.
@@ -177,7 +177,7 @@ configure_env() {
   local env="${INSTALL_DIR}/.env"
   if [ ! -f "${env}" ]; then
     (umask 077 && cat > "${env}" << 'EOF'
-# Atlas settings. Written by get.sh; edit freely, re-running get.sh keeps your values.
+# Shaida settings. Written by get.sh; edit freely, re-running get.sh keeps your values.
 ATLAS_BACKUP_STORAGE_DIR=/var/backups
 
 # Offsite copies are encrypted with this age PUBLIC key. The private key never lives here.
@@ -242,7 +242,7 @@ create_age_key() {
   priv="$(printf '%s\n' "${pair}" | grep '^AGE-SECRET-KEY-')"
   {
     printf "\n    %sYour backup decryption key. Save it in your password manager now.%s\n" "${B}" "${N}"
-    printf "    Atlas does not keep a copy. Without it, offsite backups cannot be decrypted.\n\n"
+    printf "    Shaida does not keep a copy. Without it, offsite backups cannot be decrypted.\n\n"
     printf "      %s\n\n" "${priv}"
   } > /dev/tty
   while [ "$(ask "Type SAVED once it is stored somewhere other than this server:" "")" != "SAVED" ]; do :; done
@@ -265,7 +265,7 @@ discover_apps() {
     return 0 # nothing new to add
   fi
   if can_prompt && [[ "$(ask "Protect these apps? [Y/n]" y)" =~ ^[Nn] ]]; then
-    warn "Skipped. Add apps later with: atlas discover --write"
+    warn "Skipped. Add apps later with: shaida discover --write"
     return 0
   fi
   python3 -I "${INSTALL_DIR}/scripts/lib/discover.py" --config "${config}" --write | sed 's/^/    /'
@@ -327,8 +327,8 @@ summary() {
   printf "\n%sAtlas is installed.%s %s app(s) configured" "${B}" "${N}" "${apps}"
   case "${DRILL_RESULT:-}" in
     passed) printf ", and the first restore drill %spassed%s (%s verified).\n" "${G}" "${N}" "$([ "${DRILL_PASSED}" = 1 ] && echo "1 backup" || echo "${DRILL_PASSED} backups")" ;;
-    backup-failed) printf ", but the first backup %sfailed%s. Fix the error above, then run: atlas backup create --all\n" "${R}" "${N}" ;;
-    failed) printf ", but the first restore drill %sfailed%s. Details: atlas restore drill\n" "${R}" "${N}" ;;
+    backup-failed) printf ", but the first backup %sfailed%s. Fix the error above, then run: shaida backup create --all\n" "${R}" "${N}" ;;
+    failed) printf ", but the first restore drill %sfailed%s. Details: shaida restore drill\n" "${R}" "${N}" ;;
     *) printf ".\n" ;;
   esac
   printf "\n%sDashboard%s  from your laptop: ssh -L 8888:127.0.0.1:8888 %s@%s, then open http://localhost:8888\n" \
@@ -350,9 +350,9 @@ summary() {
     todo=$((todo + 1)); printf "  %d. Watchdog: create a free healthchecks.io check and set ATLAS_HEARTBEAT_URL, so you hear about it if this server goes quiet.\n" "${todo}"
   fi
   if [ "${apps}" = 0 ]; then
-    todo=$((todo + 1)); printf "  %d. Apps: start your containers, then run: atlas discover --write\n" "${todo}"
+    todo=$((todo + 1)); printf "  %d. Apps: start your containers, then run: shaida discover --write\n" "${todo}"
   fi
-  [ "${todo}" = 0 ] && printf "  Nothing. Check 'atlas status' any time.\n"
+  [ "${todo}" = 0 ] && printf "  Nothing. Check 'shaida status' any time.\n"
   printf "\n%sDocs: https://github.com/%s%s\n" "${D}" "${REPO}" "${N}"
 }
 

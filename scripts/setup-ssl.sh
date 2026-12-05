@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# Atlas Production Template — SSL / TLS Certificate Automation Engine
+# Shaida Production Template — SSL / TLS Certificate Automation Engine
 # ==============================================================================
 # Usage:
 #   ./scripts/setup-ssl.sh --domain=example.com --email=admin@example.com
@@ -22,7 +22,7 @@ FORCE_RENEW=false
 
 print_usage() {
   cat << EOF
-Atlas SSL / TLS Certificate Setup (Certbot Wrapper)
+Shaida SSL / TLS Certificate Setup (Certbot Wrapper)
 
 Usage:
   $(basename "$0") -d DOMAIN [options]
@@ -104,7 +104,7 @@ fi
 
 PRIMARY_DOMAIN="${DOMAINS[0]}"
 log_info "=================================================="
-log_info "Atlas SSL Certificate Setup Engine"
+log_info "Shaida SSL Certificate Setup Engine"
 log_info "Primary Domain:  ${PRIMARY_DOMAIN}"
 log_info "All Domains:     ${DOMAINS[*]}"
 log_info "ACME Webroot:    ${ACME_WEBROOT}"

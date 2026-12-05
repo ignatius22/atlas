@@ -1,6 +1,6 @@
 # Deploy helpers (optional)
 
-Atlas's job is backups and proving they restore. The repository also carries the small deploy scripts we use on our own servers. They are optional, independent of the backup path, and assume one Docker Compose stack per app in a git checkout. If you deploy with Coolify, Dokploy or CI, you do not need them.
+Shaida's job is backups and proving they restore. The repository also carries the small deploy scripts we use on our own servers. They are optional, independent of the backup path, and assume one Docker Compose stack per app in a git checkout. If you deploy with Coolify, Dokploy or CI, you do not need them.
 
 ## Configuration
 
@@ -39,7 +39,7 @@ In order, it:
 
 It stops at the first failed step and does not roll back by itself. Containers are recreated in place, so expect a few seconds of downtime per deploy.
 
-Take a backup before a deploy that runs migrations: `atlas backup create example-api`.
+Take a backup before a deploy that runs migrations: `shaida backup create example-api`.
 
 ## Roll back
 
@@ -65,7 +65,7 @@ Checks that each service's container is running and its `healthcheck` URL answer
 ./scripts/setup-ssl.sh -d example.com -m you@example.com     # Certbot, webroot /var/www/certbot
 ```
 
-`infra/nginx/` has a base `nginx.conf`, snippets for TLS, security headers and proxying, and `templates/app.conf.template` for a site. Copy and edit them for your server; Atlas does not install them.
+`infra/nginx/` has a base `nginx.conf`, snippets for TLS, security headers and proxying, and `templates/app.conf.template` for a site. Copy and edit them for your server; Shaida does not install them.
 
 ## Make targets
 

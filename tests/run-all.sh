@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# Atlas Test Suite — Comprehensive Test Runner
+# Shaida Test Suite — Comprehensive Test Runner
 # ==============================================================================
 set -Eeuo pipefail
 

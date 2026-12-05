@@ -1,4 +1,4 @@
-name: Atlas CI
+name: Shaida CI
 
 on:
   push:
@@ -106,7 +106,7 @@ jobs:
         with:
           persist-credentials: false
 
-      # Atlas is mostly Bash running as root; shellcheck catches the quoting and
+      # Shaida is mostly Bash running as root; shellcheck catches the quoting and
       # word-splitting bugs that turn into injection or data loss. shellcheck
       # ships on GitHub's Ubuntu runners.
       # Errors fail the build. Warnings (today: unused variables and dynamic
@@ -181,7 +181,7 @@ jobs:
           envs: GITHUB_SHA
           script: |
             set -Eeuo pipefail
-            echo "=== Atlas deployment of ${GITHUB_SHA:0:7} as $(whoami) ==="
+            echo "=== Shaida deployment of ${GITHUB_SHA:0:7} as $(whoami) ==="
             # /opt/atlas holds code that systemd runs as root, so it stays
             # root-owned: git runs under sudo instead of chown-ing the tree to
             # the deploy user (which would let that user plant code root runs).
@@ -205,4 +205,4 @@ jobs:
                 exit 1
               fi
             done
-            echo "=== Atlas deployment complete ==="
+            echo "=== Shaida deployment complete ==="

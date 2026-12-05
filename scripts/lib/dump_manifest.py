@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Atlas dump manifest and restore verification.
+Shaida dump manifest and restore verification.
 
 A pg_dump in plain format stores table data as COPY blocks:
 
@@ -114,7 +114,7 @@ class _Reader:
 
 
 def _bson_header(raw):
-    """Decode the flat fields Atlas needs (strings, booleans, ints) from one BSON document."""
+    """Decode the flat fields Shaida needs (strings, booleans, ints) from one BSON document."""
     out, q, end = {}, 4, len(raw) - 1
     while q < end:
         kind = raw[q]

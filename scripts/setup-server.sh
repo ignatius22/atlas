@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# Atlas Production Template — Server Bootstrap Engine (Hardened V1)
+# Shaida Production Template — Server Bootstrap Engine (Hardened V1)
 # ==============================================================================
 # Idempotent server readiness check and baseline directory setup.
 # Usage:
@@ -17,7 +17,7 @@ CHECK_ONLY=false
 
 print_usage() {
   cat << EOF
-Atlas Server Bootstrap & Verification Engine (V1 Hardened)
+Shaida Server Bootstrap & Verification Engine (V1 Hardened)
 
 Usage:
   $(basename "$0") [options]
@@ -29,7 +29,7 @@ Options:
 Description:
   Verifies that all baseline software dependencies (Docker, Docker Compose, Nginx,
   Certbot, Git, UFW, Python 3, PyYAML) are present, checks system limits, and ensures
-  required Atlas directories (/var/backups, /var/www/certbot, /var/log/atlas)
+  required Shaida directories (/var/backups, /var/www/certbot, /var/log/atlas)
   exist with proper permissions.
 EOF
 }
@@ -53,7 +53,7 @@ while [ $# -gt 0 ]; do
 done
 
 log_info "=================================================="
-log_info "Atlas Server Bootstrap & Verification Engine"
+log_info "Shaida Server Bootstrap & Verification Engine"
 log_info "Host:       $(hostname 2>/dev/null || echo "localhost")"
 log_info "Started At: $(iso_timestamp)"
 log_info "=================================================="
@@ -115,7 +115,7 @@ STANDARD_DIRS=(
 )
 
 if [ "${CHECK_ONLY}" = "false" ]; then
-  log_info "Initializing Atlas standard directory structure..."
+  log_info "Initializing Shaida standard directory structure..."
   for dir in "${STANDARD_DIRS[@]}"; do
     if [ -d "${dir}" ]; then
       log_pass "Directory already exists: ${dir}"

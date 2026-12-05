@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# Atlas Test Suite — Heartbeat (External Watchdog) Tests
+# Shaida Test Suite — Heartbeat (External Watchdog) Tests
 # ==============================================================================
 set -Eeuo pipefail
 
@@ -50,7 +50,7 @@ NOW="$(date +%s)"
 printf 'SECRET-ROW-DATA' | gzip > "${BK}/good/good-20261021T000000Z.sql.gz"
 touch "${BK}/good/good-20261021T000000Z.sql.gz.synced"
 printf '{"table_count": 3, "total_rows": 42}' > "${BK}/good/good-20261021T000000Z.sql.gz.manifest.json"
-printf '{"passed": true, "checked_at": %s}' "${NOW}" > "${BK}/good/good-20261021T000000Z.sql.gz.drill.json"
+printf '{"passed": true, "checked_at": %s, "duration_s": 42}' "${NOW}" > "${BK}/good/good-20261021T000000Z.sql.gz.drill.json"
 
 # 1. Healthy server -> success URL, status ok
 ATLAS_BACKUP_DIR="${BK}/good-only" python3 -I "${HB}" report > /dev/null
@@ -66,6 +66,7 @@ assert body["status"] == "ok" and body["problems"] == [], body
 app = body["apps"][0]
 assert app["app"] == "good" and app["database"]["tables"] == 3 and app["database"]["rows"] == 42
 assert app["database"]["offsite_confirmed"] is True and app["database"]["drill"]["passed"] is True
+assert app["database"]["drill"]["duration_s"] == 42, app["database"]["drill"]
 PY
 then
   pass "Healthy server sends status ok to the success URL with per-app backup, offsite and drill state"

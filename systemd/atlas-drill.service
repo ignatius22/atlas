@@ -1,5 +1,5 @@
 [Unit]
-Description=Atlas Daily Restore Drill (restore newest backups into throwaway containers and verify row counts)
+Description=Shaida Daily Restore Drill (restore newest backups into throwaway containers and verify row counts)
 Documentation=https://github.com/ignatius22/atlas
 After=network-online.target docker.service atlas-backup.service
 Wants=docker.service

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# Atlas Production Template — Application Deployment Engine (Hardened V1)
+# Shaida Production Template — Application Deployment Engine (Hardened V1)
 # ==============================================================================
 # Usage:
 #   APP=myapp ./scripts/deploy.sh
@@ -20,7 +20,7 @@ CUSTOM_CONFIG=""
 
 print_usage() {
   cat << EOF
-Atlas Application Deployment Engine (V1 Hardened)
+Shaida Application Deployment Engine (V1 Hardened)
 
 Usage:
   $(basename "$0") --app=APP_NAME [options]
@@ -110,7 +110,7 @@ fi
 
 START_TIME="$(date +%s)"
 log_info "=================================================="
-log_info "Atlas Deployment Engine"
+log_info "Shaida Deployment Engine"
 log_info "Application: ${APP_TARGET}"
 log_info "Started At:  $(iso_timestamp)"
 log_info "=================================================="

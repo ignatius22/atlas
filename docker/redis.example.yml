@@ -1,5 +1,5 @@
 # ==============================================================================
-# Atlas Production Template — Reusable Redis Cache Service Block
+# Shaida Production Template — Reusable Redis Cache Service Block
 # ==============================================================================
 # Copy and adapt this block into your application's docker-compose.prod.yml.
 # ==============================================================================

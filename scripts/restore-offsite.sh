@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# Atlas Production Template - Off-Site Backup Recovery Engine (V1.1)
+# Shaida Production Template - Off-Site Backup Recovery Engine (V1.1)
 # ==============================================================================
 # Downloads encrypted backups from Cloud Object Storage, verifies checksums,
 # decrypts using an externally supplied private key, and validates restoration.
@@ -22,7 +22,7 @@ fi
 
 print_usage() {
   cat << EOF
-Atlas Off-Site Backup Recovery Engine (V1.1)
+Shaida Off-Site Backup Recovery Engine (V1.1)
 
 Usage:
   $(basename "$0") [options]
@@ -166,7 +166,7 @@ cleanup_work_dir() {
 trap cleanup_work_dir EXIT
 
 log_info "=================================================="
-log_info "Atlas Off-Site Backup Recovery Engine"
+log_info "Shaida Off-Site Backup Recovery Engine"
 log_info "Application: ${APP_TARGET}"
 log_info "Target Mode: ${TARGET_ENV}"
 log_info "Provider:    ${PROVIDER}"
