@@ -161,7 +161,7 @@ jobs:
           # Without a pinned host key the runner trusts whichever machine answers
           # on VPS_HOST, and hands it a root-capable session.
           if [ -z "${VPS_HOST_FINGERPRINT}" ]; then
-            echo "::error::VPS_HOST_FINGERPRINT is not set. On the server run: ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub and store the SHA256:... value as a repository secret."
+            echo "::error::VPS_HOST_FINGERPRINT is not set. On the server run: ssh-keygen -lf /etc/ssh/ssh_host_ecdsa_key.pub and store the SHA256:... value as a repository secret. (ECDSA, not Ed25519: the deploy action's SSH client offers ECDSA first, so that is the host key it checks.)"
             exit 1
           fi
           if [ -z "${VPS_USER}" ] || [ "${VPS_USER}" = "root" ]; then

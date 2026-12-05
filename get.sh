@@ -324,7 +324,7 @@ summary() {
   local apps host
   apps="$(app_count)"
   host="$(hostname -I 2> /dev/null | awk '{print $1}')"
-  printf "\n%sAtlas is installed.%s %s app(s) configured" "${B}" "${N}" "${apps}"
+  printf "\n%sShaida is installed.%s %s app(s) configured" "${B}" "${N}" "${apps}"
   case "${DRILL_RESULT:-}" in
     passed) printf ", and the first restore drill %spassed%s (%s verified).\n" "${G}" "${N}" "$([ "${DRILL_PASSED}" = 1 ] && echo "1 backup" || echo "${DRILL_PASSED} backups")" ;;
     backup-failed) printf ", but the first backup %sfailed%s. Fix the error above, then run: shaida backup create --all\n" "${R}" "${N}" ;;
