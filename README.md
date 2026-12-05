@@ -1,4 +1,7 @@
-# Shaida
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="branding/shaida-logo-on-dark.svg">
+  <img src="branding/shaida-logo.svg" alt="Shaida" height="56">
+</picture>
 
 _Shaida is Hausa for **witness** or **evidence**: Shaida is the witness that your backups restore._
 
