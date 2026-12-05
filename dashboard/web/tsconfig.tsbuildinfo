@@ -1,1 +1,0 @@
-{"root":["./src/app.tsx","./src/api.ts","./src/chain.test.ts","./src/chain.ts","./src/main.tsx","./src/types.ts","./src/usedashboard.ts","./src/components/activitylog.tsx","./src/components/approw.tsx","./src/components/chaintrack.tsx","./src/components/serverpanel.tsx","./src/components/tokendialog.tsx"],"version":"5.9.3"}
