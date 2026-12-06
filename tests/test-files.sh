@@ -136,6 +136,8 @@ EOF
     # waiting for a full 24 would leave it up to 30 hours old (past the 26 h alert).
     ORIG_MTIME="$(stat -c %Y "${ARCHIVE}")"
     ${SUDO} touch -d "@$(( $(date +%s) - 19 * 3600 ))" "${ARCHIVE}"
+    # Archive names carry the time to the second: make sure the new one gets a new name.
+    sleep 1.1
     ${SUDO} env ATLAS_CONFIG_FILE="${ATLAS_CONFIG_FILE}" ATLAS_LOCK_DIR="${ATLAS_LOCK_DIR}" "${ATLAS_ROOT}/scripts/backup.sh" --app="${APP}" > "${WORK}/b3.log" 2>&1 || true
     if [ "$(ls -1 /var/backups/${APP}/${APP}-files-*.tar.gz | wc -l)" -eq 2 ]; then
       pass "A daily files backup 19 hours old is taken again on the next run"
