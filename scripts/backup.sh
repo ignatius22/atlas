@@ -460,8 +460,16 @@ backup_app_files() {
   [[ "${retention}" =~ ^[0-9]+$ ]] || retention=7
 
   if [ "${FILES_MODE}" = "auto" ] && [ -d "${target_dir}" ]; then
+    # The backup timer wakes every 6 hours. A files backup taken between two runs (the
+    # first one after install, or one made by hand) would otherwise wait a whole extra
+    # run and be up to 30 hours old before the next. So "recent" leaves a margin of
+    # one timer step, capped at a quarter of the interval: daily files then run every
+    # 18 to 24 hours, never past the heartbeat's 26-hour "late" line.
+    local slack_min=$((every_hours * 60 / 4))
+    [ "${slack_min}" -gt 360 ] && slack_min=360
+    [ "${slack_min}" -lt 10 ] && slack_min=10
     local recent
-    recent="$(find "${target_dir}" -maxdepth 1 -type f -name "${app}-files-*.tar.gz" -mmin "-$((every_hours * 60 - 10))" -print -quit 2>/dev/null || true)"
+    recent="$(find "${target_dir}" -maxdepth 1 -type f -name "${app}-files-*.tar.gz" -mmin "-$((every_hours * 60 - slack_min))" -print -quit 2>/dev/null || true)"
     if [ -n "${recent}" ]; then
       log_info "Files for '${app}' were backed up less than ${every_hours}h ago ($(basename "${recent}")). Skipping."
       return 0
