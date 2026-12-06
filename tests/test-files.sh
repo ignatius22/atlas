@@ -132,6 +132,22 @@ EOF
       fail "files.every_hours throttle"
     fi
 
+    # A daily files backup 19 hours old is due again: with the timer every 6 hours,
+    # waiting for a full 24 would leave it up to 30 hours old (past the 26 h alert).
+    ORIG_MTIME="$(stat -c %Y "${ARCHIVE}")"
+    ${SUDO} touch -d "@$(( $(date +%s) - 19 * 3600 ))" "${ARCHIVE}"
+    ${SUDO} env ATLAS_CONFIG_FILE="${ATLAS_CONFIG_FILE}" ATLAS_LOCK_DIR="${ATLAS_LOCK_DIR}" "${ATLAS_ROOT}/scripts/backup.sh" --app="${APP}" > "${WORK}/b3.log" 2>&1 || true
+    if [ "$(ls -1 /var/backups/${APP}/${APP}-files-*.tar.gz | wc -l)" -eq 2 ]; then
+      pass "A daily files backup 19 hours old is taken again on the next run"
+    else
+      fail "files backup 19 hours old was skipped: $(grep -m1 Skipping "${WORK}/b3.log")"
+    fi
+    # Put things back for the tests below, which work on the first archive.
+    for f in /var/backups/${APP}/${APP}-files-*.tar.gz; do
+      [ "${f}" = "${ARCHIVE}" ] || ${SUDO} rm -f "${f}" "${f}".*
+    done
+    ${SUDO} touch -d "@${ORIG_MTIME}" "${ARCHIVE}"
+
     KEY="$(age-keygen 2> /dev/null | grep -o 'age1[a-z0-9]*' || true)"
     if [ -n "${KEY}" ] && ${SUDO} env ATLAS_CONFIG_FILE="${ATLAS_CONFIG_FILE}" ATLAS_LOCK_DIR="${ATLAS_LOCK_DIR}" ATLAS_AGE_RECIPIENT="${KEY}" ATLAS_OFFSITE_PROVIDER=local-mock \
       "${ATLAS_ROOT}/scripts/sync-offsite.sh" --app="${APP}" > "${WORK}/sync.log" 2>&1 && [ -f "${ARCHIVE}.synced" ]; then
