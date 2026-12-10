@@ -308,7 +308,9 @@ PYEOF
     cleanup_test_container() {
       log_info "Cleaning up temporary test container '${TEMP_NAME}'..."
       docker stop "${TEMP_NAME}" >/dev/null 2>&1 || true
-      docker rm -f "${TEMP_NAME}" >/dev/null 2>&1 || true
+      # -v also removes the anonymous data volume the database image creates;
+      # without it, every nightly drill leaves a full restored copy on disk.
+      docker rm -f -v "${TEMP_NAME}" >/dev/null 2>&1 || true
       rm -rf "${DRILL_WORK}"
     }
     trap cleanup_test_container EXIT

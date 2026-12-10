@@ -39,6 +39,7 @@ All notable changes to Shaida will be documented in this file.
 - `infra/nginx/production/`: live nginx configs for our own sites. They were never read from the repo (the server uses its own copies in `/etc/nginx`). Generic `nginx.conf`, snippets and the app template remain.
 
 ### Fixed
+- Restore drills no longer leave a full restored copy of each database on disk. The throwaway container was removed without its anonymous data volume, so every nightly drill added one volume per app until the disk filled. Clean up volumes left by earlier versions with `docker volume ls -qf dangling=true` after checking what they are.
 - `atlas config validate` never worked (it called a missing function, then a parser command that did not exist), and `shaida status` failed the same way.
 - `scripts/uninstall.sh --help` ran the uninstall instead of printing help.
 - The heartbeat reports only apps in `apps.yml`: an old folder in `/var/backups` no longer turns it red, and a configured app that has never been backed up is now flagged. A malformed URL is reported as such instead of as a DNS error.
