@@ -15,6 +15,7 @@ This guide covers installing Shaida, adding apps, offsite storage, restore drill
 9. [Schedules, retention and locks](#9-schedules-retention-and-locks)
 10. [Upgrade and uninstall](#10-upgrade-and-uninstall)
 11. [Command reference](#11-command-reference)
+12. [Free health check for any server](#12-free-health-check-for-any-server)
 
 ## 1. Requirements
 
@@ -270,3 +271,18 @@ Files backups run inside the backup service but only every `files.every_hours` (
 | `shaida doctor` | Read-only check of the host, Docker, backups and timers |
 | `atlas crypto gen-key` | Print a new age keypair |
 | `shaida version` | Show the installed version |
+
+## 12. Free health check for any server
+
+`scripts/scan.sh` is a read-only scan you can run on a server **without installing Shaida**, for example a prospect's server before they sign up:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/ignatius22/atlas/master/scripts/scan.sh | sudo bash
+```
+
+It looks for databases (Docker containers and host services), backup files and backup jobs (cron, systemd and the scripts they call), an offsite copy, encryption, scheduled restore tests, app settings files (`.env`), app data volumes and folders, disk space, stopped containers, and each domain's certificate expiry, registration expiry and whether it resolves at all.
+
+It scores backup readiness out of 100 (Good, At risk or Critical; never Good without scheduled restore tests), lists what to fix first, and writes a text and an HTML report (mode 600) to the current directory, or `--out=DIR`. The HTML report is ready to send to the server's owner.
+
+It changes nothing and sends nothing anywhere, except public lookups of certificates and domain registrations; `--offline` skips those. Findings are heuristics from what is visible on the server, so read them as a conversation starter, not an audit.
+
