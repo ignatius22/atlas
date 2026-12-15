@@ -17,7 +17,8 @@ The digest lets a restore drill prove, by reading the archive end to end,
 that every file comes back byte for byte.
 
 Commands:
-  create  <archive.tar.gz> <manifest.json> [--volume NAME=MOUNTPOINT]... [--path DIR]... [--exclude GLOB]...
+  create  <archive.tar.gz> <manifest.json> [--volume NAME=MOUNTPOINT]... [--path DIR]... [--file FILE]...
+          [--exclude GLOB]... [--kind files|settings]
   verify  <archive.tar.gz> <manifest.json>        print result JSON, exit 1 on mismatch
   restore <archive.tar.gz> <target-dir>           safe extract (no absolute paths, no ..)
   summary <manifest.json|result.json>
@@ -88,38 +89,44 @@ def _add_source(tar, root, prefix, excludes, digest_lines, skipped):
                 skipped.append(f"{arcname} (not a regular file)")
                 continue
 
-            # Stage the file first so a file that changes while being read can
-            # never produce a tar entry whose size does not match its content.
-            sha = hashlib.sha256()
-            size = 0
-            try:
-                with open(full, "rb") as src, tempfile.SpooledTemporaryFile(max_size=SPOOL_MAX) as spool:
-                    while True:
-                        chunk = src.read(CHUNK)
-                        if not chunk:
-                            break
-                        sha.update(chunk)
-                        spool.write(chunk)
-                        size += len(chunk)
-                    spool.seek(0)
-                    info = tarfile.TarInfo(arcname)
-                    info.size = size
-                    info.mode = stat.S_IMODE(st.st_mode)
-                    info.uid, info.gid = st.st_uid, st.st_gid
-                    info.mtime = int(st.st_mtime)
-                    tar.addfile(info, spool)
-            except (FileNotFoundError, PermissionError) as exc:
-                skipped.append(f"{arcname} ({exc.__class__.__name__})")
+            size = _add_regular(tar, full, arcname, st, digest_lines, skipped)
+            if size is None:
                 continue
-
-            digest = sha.hexdigest()
-            _record(digest_lines, arcname, size, digest)
             files += 1
             total += size
     return files, total
 
 
-def create(archive, manifest_path, volumes, paths, excludes):
+def _add_regular(tar, full, arcname, st, digest_lines, skipped):
+    """Add one regular file and record it in the digest. Returns its size, or None if skipped."""
+    # Stage the file first so a file that changes while being read can
+    # never produce a tar entry whose size does not match its content.
+    sha = hashlib.sha256()
+    size = 0
+    try:
+        with open(full, "rb") as src, tempfile.SpooledTemporaryFile(max_size=SPOOL_MAX) as spool:
+            while True:
+                chunk = src.read(CHUNK)
+                if not chunk:
+                    break
+                sha.update(chunk)
+                spool.write(chunk)
+                size += len(chunk)
+            spool.seek(0)
+            info = tarfile.TarInfo(arcname)
+            info.size = size
+            info.mode = stat.S_IMODE(st.st_mode)
+            info.uid, info.gid = st.st_uid, st.st_gid
+            info.mtime = int(st.st_mtime)
+            tar.addfile(info, spool)
+    except (FileNotFoundError, PermissionError) as exc:
+        skipped.append(f"{arcname} ({exc.__class__.__name__})")
+        return None
+    _record(digest_lines, arcname, size, sha.hexdigest())
+    return size
+
+
+def create(archive, manifest_path, volumes, paths, excludes, files=(), kind="files"):
     sources = []
     digest_lines = []
     skipped = []
@@ -138,6 +145,17 @@ def create(archive, manifest_path, volumes, paths, excludes):
                 prefix = f"paths/{safe_label(path)}"
                 f, b = _add_source(tar, path, prefix, excludes, digest_lines, skipped)
                 sources.append({"kind": "path", "name": os.path.abspath(path), "prefix": prefix, "files": f, "bytes": b})
+            for path in files:
+                # Single files, e.g. an app's .env or compose file: these are the settings
+                # that exist only on the server and are needed to bring an app back.
+                st = os.lstat(path)
+                if not stat.S_ISREG(st.st_mode):
+                    raise ValueError(f"{path} is not a regular file")
+                arcname = f"files/{safe_label(path)}"
+                size = _add_regular(tar, path, arcname, st, digest_lines, skipped)
+                if size is None:
+                    raise ValueError(f"{path} could not be read")
+                sources.append({"kind": "file", "name": os.path.abspath(path), "prefix": arcname, "files": 1, "bytes": size})
     except BaseException:
         if os.path.exists(tmp_archive):
             os.remove(tmp_archive)
@@ -145,7 +163,7 @@ def create(archive, manifest_path, volumes, paths, excludes):
 
     manifest = {
         "format": FORMAT,
-        "kind": "files",
+        "kind": kind,
         "generated_at": int(time.time()),
         "sources": sources,
         "files": sum(s["files"] for s in sources),
@@ -262,7 +280,7 @@ def main(argv):
     try:
         if cmd == "create" and len(args) >= 2:
             archive, manifest_path = args[0], args[1]
-            volumes, paths, excludes = [], [], []
+            volumes, paths, excludes, single, kind = [], [], [], [], "files"
             rest = args[2:]
             i = 0
             while i < len(rest):
@@ -277,12 +295,18 @@ def main(argv):
                     paths.append(value)
                 elif flag == "--exclude":
                     excludes.append(value)
+                elif flag == "--file":
+                    single.append(value)
+                elif flag == "--kind":
+                    if value not in ("files", "settings"):
+                        raise ValueError("--kind is files or settings")
+                    kind = value
                 else:
                     raise ValueError(f"unknown option {flag}")
                 i += 2
-            if not volumes and not paths:
-                raise ValueError("nothing to back up: give at least one --volume or --path")
-            m = create(archive, manifest_path, volumes, paths, excludes)
+            if not volumes and not paths and not single:
+                raise ValueError("nothing to back up: give at least one --volume, --path or --file")
+            m = create(archive, manifest_path, volumes, paths, excludes, single, kind)
             print(summary(m))
         elif cmd == "verify" and len(args) == 2:
             with open(args[1], encoding="utf-8") as fh:

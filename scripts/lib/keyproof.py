@@ -71,6 +71,7 @@ def summary(backups, env=None, now=None):
     times = [r["proven_at"] for r in rows if r["proven_at"]]
     newest = max(times) if times else None
     return {
+        "opened": load_state(backups).get("opened"),
         "recipients": rows,
         "holders": len(keys),
         "last_proven_at": newest,
@@ -111,16 +112,54 @@ def check(backups, identity, env=None, now=None):
         d = subprocess.run(["age", "-d", "-i", identity, enc], capture_output=True, timeout=30)
         if d.returncode != 0 or d.stdout != challenge:
             raise ValueError("the key matched by name but did not decrypt the test message")
+    opened = open_real_copies(backups, identity)
     state = load_state(backups)
     stamp = int(now or time.time())
     for k in match:
         state["proven"][k] = stamp
+    if opened["archives"]:
+        state["opened"] = {"at": stamp, **opened}
     os.makedirs(backups, exist_ok=True)
     tmp_path = _state_path(backups) + ".tmp"
     with open(tmp_path, "w", encoding="utf-8") as fh:
         json.dump(state, fh, indent=1)
     os.replace(tmp_path, _state_path(backups))
-    return match
+    return match, opened
+
+
+def open_real_copies(backups, identity):
+    """Open the newest encrypted settings copy of each app with the key and check every file.
+
+    This proves the key on real backups, not just on a test message. Settings copies are
+    small, so this is quick. Decrypted data goes to a private temporary folder and is
+    removed straight after."""
+    here = os.path.dirname(os.path.abspath(__file__))
+    result = {"archives": 0, "passed": 0, "failed": []}
+    if not os.path.isdir(backups):
+        return result
+    for app in sorted(os.listdir(backups)):
+        base = os.path.join(backups, app)
+        if not os.path.isdir(base):
+            continue
+        copies = sorted(f for f in os.listdir(base) if f.startswith(f"{app}-settings-") and f.endswith(".tar.gz.age"))
+        if not copies:
+            continue
+        newest = os.path.join(base, copies[-1])
+        manifest = newest[: -len(".age")] + ".manifest.json"
+        result["archives"] += 1
+        with tempfile.TemporaryDirectory() as tmp:
+            os.chmod(tmp, 0o700)
+            plain = os.path.join(tmp, "settings.tar.gz")
+            d = subprocess.run(["age", "-d", "-i", identity, "-o", plain, newest], capture_output=True, timeout=120)
+            ok = d.returncode == 0 and os.path.isfile(manifest)
+            if ok:
+                v = subprocess.run([sys.executable, "-I", os.path.join(here, "files_backup.py"), "verify", plain, manifest], capture_output=True, timeout=120)
+                ok = v.returncode == 0
+        if ok:
+            result["passed"] += 1
+        else:
+            result["failed"].append(copies[-1])
+    return result
 
 
 def _short(k):
@@ -169,11 +208,16 @@ def main(argv):
             sys.stderr.write("usage: shaida key check --identity=/path/to/private-key.txt\n")
             return 2
         try:
-            match = check(backups, identity)
+            match, opened = check(backups, identity)
         except (ValueError, subprocess.TimeoutExpired, FileNotFoundError) as exc:
             sys.stderr.write(f"Key check FAILED: {exc}\n")
             return 1
         print(f"Key check passed: this private key opens copies encrypted to {', '.join(_short(k) for k in match)}.")
+        if opened["archives"]:
+            print(f"Opened {opened['passed']} of {opened['archives']} real settings copies; every file matched." if not opened["failed"]
+                  else f"But {len(opened['failed'])} settings copies did not open or did not match: {', '.join(opened['failed'])}")
+            if opened["failed"]:
+                return 1
         print("Recorded (public key and time only). Now delete the private key file from this server.")
         return 0
 

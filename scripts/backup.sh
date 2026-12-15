@@ -550,6 +550,122 @@ backup_app_files() {
   return 0
 }
 
+# apps.<app>.settings:
+#   paths: [/srv/app/.env, /srv/app/docker-compose.yml, /etc/caddy]   files or folders
+#   every_hours: 24        a new copy at least this often, and whenever one of them changes
+#   retention_days: 30
+# Without paths, Shaida takes the usual ones it finds in apps.<app>.directory (.env,
+# compose files, Caddyfile). Every settings archive also holds Shaida's own .env and
+# apps.yml, so any one of them is enough to reconnect a rebuilt server. These files hold
+# secrets: the local archive is readable by root only, and the offsite copy is encrypted.
+SETTINGS_CANDIDATES=(.env .env.production .env.prod docker-compose.yml docker-compose.yaml docker-compose.prod.yml docker-compose.production.yml compose.yml compose.yaml Caddyfile nginx.conf)
+
+backup_app_settings() {
+  local app="$1"
+  local target_dir="${GLOBAL_BACKUP_DIR}/${app}"
+  local every_hours retention
+  every_hours="$(get_app_property "${app}" "settings.every_hours")"
+  [[ "${every_hours}" =~ ^[0-9]+$ ]] || every_hours=24
+  retention="$(get_app_property "${app}" "settings.retention_days")"
+  [[ "${retention}" =~ ^[0-9]+$ ]] || retention=30
+
+  local sources=() p
+  while IFS= read -r p; do
+    [ -z "${p}" ] && continue
+    if [[ "${p}" != /* ]] || [[ "${p}" == *".."* ]]; then
+      log_error "Settings path for '${app}' must be absolute without '..': ${p}"
+      return 1
+    fi
+    if [ ! -e "${p}" ]; then
+      log_error "Settings path '${p}' for '${app}' does not exist."
+      send_atlas_notification "FAILURE" "Settings Backup Failed" "Application: \`${app}\`\nMissing: \`${p}\` on host \`$(hostname)\`." || true
+      return 1
+    fi
+    sources+=("${p}")
+  done < <(yaml_list "${app}" "settings.paths")
+
+  if [ "${#sources[@]}" -eq 0 ]; then
+    local dir
+    dir="$(get_app_property "${app}" "directory")"
+    if [ -n "${dir}" ] && [ -d "${dir}" ]; then
+      for p in "${SETTINGS_CANDIDATES[@]}"; do
+        [ -f "${dir}/${p}" ] && sources+=("${dir}/${p}")
+      done
+    fi
+  fi
+  # Shaida's own settings: the keys to the bucket, the heartbeat URL, the app list.
+  [ -f "${ATLAS_ROOT_DIR}/.env" ] && sources+=("${ATLAS_ROOT_DIR}/.env")
+  local cfg
+  cfg="$(find_apps_config 2>/dev/null || true)"
+  [ -n "${cfg}" ] && [ -f "${cfg}" ] && sources+=("${cfg}")
+  if [ "${#sources[@]}" -eq 0 ]; then
+    return 0
+  fi
+
+  # What the sources look like now (paths, sizes, modification times), to copy again
+  # as soon as one changes rather than waiting for the next day.
+  local fingerprint
+  fingerprint="$(python3 -I - "${sources[@]}" << 'PYEOF'
+import hashlib, os, sys
+h = hashlib.sha256()
+for root in sorted(sys.argv[1:]):
+    paths = [root]
+    if os.path.isdir(root):
+        paths = sorted(os.path.join(d, f) for d, _, fs in os.walk(root) for f in fs)
+    for p in paths:
+        try:
+            st = os.lstat(p)
+            h.update(f"{p}\0{st.st_size}\0{int(st.st_mtime)}\n".encode())
+        except OSError:
+            h.update(f"{p}\0missing\n".encode())
+print(h.hexdigest())
+PYEOF
+)"
+  if [ "${FILES_MODE}" = "auto" ] && [ -d "${target_dir}" ]; then
+    local newest
+    newest="$(find "${target_dir}" -maxdepth 1 -type f -name "${app}-settings-*.tar.gz" -mmin "-$((every_hours * 60 - 10))" 2>/dev/null | sort -r | head -n 1)"
+    if [ -n "${newest}" ] && [ "$(cat "${newest}.sources" 2>/dev/null)" = "${fingerprint}" ]; then
+      log_info "Settings for '${app}' are unchanged since $(basename "${newest}"). Skipping."
+      return 0
+    fi
+  fi
+
+  if [ "${DRY_RUN}" = "true" ]; then
+    log_info "[DRY-RUN] Settings for '${app}': ${sources[*]}"
+    return 0
+  fi
+
+  local args=(--kind settings)
+  for p in "${sources[@]}"; do
+    if [ -d "${p}" ]; then args+=(--path "${p}"); else args+=(--file "${p}"); fi
+  done
+
+  local target_file="${target_dir}/${app}-settings-$(filename_timestamp).tar.gz"
+  mkdir -p "${target_dir}"
+  log_info "Backing up settings for '${app}'..."
+  local summary
+  if ! summary="$( umask 077; python3 -I "${SCRIPT_DIR}/lib/files_backup.py" create "${target_file}" "${target_file}.manifest.json" "${args[@]}" )"; then
+    log_error "Settings backup failed for '${app}'."
+    rm -f "${target_file}" "${target_file}.manifest.json"
+    send_atlas_notification "FAILURE" "Settings Backup Failed" "Application: \`${app}\`\nHost: \`$(hostname)\`" || true
+    return 1
+  fi
+  chmod 600 "${target_file}" "${target_file}.manifest.json"
+  sha256sum "${target_file}" > "${target_file}.sha256"
+  printf '%s\n' "${fingerprint}" > "${target_file}.sources"
+  log_success "Settings backed up for '${app}': ${summary}"
+
+  local old_file
+  while IFS= read -r -d '' old_file; do
+    if [ -f "${old_file}.synced" ]; then
+      rm -f "${old_file}" "${old_file}.sha256" "${old_file}.age" "${old_file}.age.sha256" "${old_file}.meta.json" "${old_file}.manifest.json" "${old_file}.drill.json" "${old_file}.sources" "${old_file}.synced"
+    else
+      log_warn "PRESERVING un-replicated settings archive despite retention expiry: $(basename "${old_file}")"
+    fi
+  done < <(find "${target_dir}" -maxdepth 1 -type f -name "${app}-settings-*.tar.gz" -mtime "+${retention}" -print0 2>/dev/null || true)
+  return 0
+}
+
 # Main execution logic
 if [ "${ALL_APPS}" = "true" ]; then
   apps_list="$(list_registered_apps)"
@@ -565,6 +681,9 @@ if [ "${ALL_APPS}" = "true" ]; then
       failures=$((failures + 1))
     fi
     if [ "${FILES_MODE}" != "skip" ] && ! backup_app_files "${single_app}"; then
+      failures=$((failures + 1))
+    fi
+    if [ "${FILES_MODE}" != "skip" ] && ! backup_app_settings "${single_app}"; then
       failures=$((failures + 1))
     fi
   done
@@ -595,6 +714,9 @@ if [ "${FILES_MODE}" != "only" ] && ! backup_single_app "${APP_TARGET}"; then
   single_failed=true
 fi
 if [ "${FILES_MODE}" != "skip" ] && ! backup_app_files "${APP_TARGET}"; then
+  single_failed=true
+fi
+if [ "${FILES_MODE}" != "skip" ] && ! backup_app_settings "${APP_TARGET}"; then
   single_failed=true
 fi
 

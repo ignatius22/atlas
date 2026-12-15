@@ -125,13 +125,20 @@ def build_report(backup_dir, event, exit_code, now=None, configured=None):
         base = os.path.join(backup_dir, app)
         db_paths = [p for p in glob.glob(os.path.join(base, f"{app}-*.sql.gz")) if "-files-" not in os.path.basename(p)]
         file_paths = glob.glob(os.path.join(base, f"{app}-files-*.tar.gz"))
-        if not db_paths and not file_paths:
+        # .env, compose files and Shaida's own settings: what a rebuilt server needs.
+        settings_paths = glob.glob(os.path.join(base, f"{app}-settings-*.tar.gz"))
+        if not db_paths and not file_paths and not settings_paths:
             if configured and configured.get(app):
                 apps.append({"app": app, "database": None, "files": None})
                 problems.append(f"{app}: configured but has no backups yet")
             continue
         entry = {"app": app}
-        for kind, paths, late in (("database", db_paths, BACKUP_LATE_HOURS), ("files", file_paths, FILES_LATE_HOURS)):
+        for kind, paths, late in (
+            ("database", db_paths, BACKUP_LATE_HOURS),
+            ("files", file_paths, FILES_LATE_HOURS),
+            # A new settings copy is made daily, or sooner when one changes.
+            ("settings", settings_paths, FILES_LATE_HOURS),
+        ):
             if not paths:
                 continue
             newest = _newest(paths)
@@ -151,7 +158,7 @@ def build_report(backup_dir, event, exit_code, now=None, configured=None):
             }
             entry[kind] = state
 
-            label = app if kind == "database" else f"{app} files"
+            label = app if kind == "database" else f"{app} {kind}"
             if state["age_hours"] > late:
                 problems.append(f"{label}: newest backup is {state['age_hours']:.0f} h old")
             if last_confirmed is None:
