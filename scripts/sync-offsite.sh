@@ -506,6 +506,8 @@ if [ "${SYNC_ALL}" = "true" ]; then
   if [ "${OVERALL_STATUS}" -eq 0 ]; then
     log_success "All applications synced to off-site storage successfully."
     record_scheduler_run_result "success" || true
+    # Once a day: can this server's key delete offsite copies? (never fails the sync)
+    "${SCRIPT_DIR}/delete-guard.sh" --if-due || log_warn "Delete check could not run."
   else
     log_error "One or more applications failed off-site replication."
     send_atlas_notification "FAILURE" "Shaida Batch Off-Site Sync Failed" "One or more applications failed off-site replication on host \`$(hostname)\`." || true

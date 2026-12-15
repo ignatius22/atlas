@@ -40,6 +40,7 @@ Commands:
   restore files [app]      Restore an app's files and volumes into a new directory (--to=DIR)
   restore settings [app]   Restore an app's .env, compose files and Shaida settings into a new directory (--to=DIR)
   restore drill [app]      Restore newest local backup(s) into a throwaway container and verify row counts (all apps if none given)
+  predeploy <app>          Back up the app's database right before a deploy; fails loudly if it cannot
   rebuild --identity=KEY   Rebuild every app from offsite copies only: a timed drill (--target=test),
                            or moving to this server (--target=production --to=DIR --yes)
   
@@ -230,6 +231,19 @@ case "${CMD}" in
 
   rebuild)
     exec "${SCRIPTS_DIR}/rebuild.sh" "$@"
+    ;;
+
+  predeploy)
+    # A database backup right before a deploy; non-zero if it fails, so a deploy script
+    # can stop: shaida predeploy shop && docker compose up -d
+    APP_NAME="${1:-}"
+    [ -n "${APP_NAME}" ] || { log_error "Usage: shaida predeploy <app>"; exit 2; }
+    if "${SCRIPTS_DIR}/backup.sh" --app="${APP_NAME}" --skip-files; then
+      log_success "Pre-deploy backup of '${APP_NAME}' done. To undo the deploy's data changes: shaida restore run ${APP_NAME}"
+    else
+      log_error "Pre-deploy backup of '${APP_NAME}' FAILED. Do not deploy until it works."
+      exit 1
+    fi
     ;;
 
   key|keys)

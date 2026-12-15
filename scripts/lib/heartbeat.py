@@ -204,6 +204,8 @@ def build_report(backup_dir, event, exit_code, now=None, configured=None):
         "apps": apps,
         # Public keys only, and when a private key was last proven to open them.
         "keys": keys,
+        # Whether this server's bucket key can delete the offsite copies (delete-guard.sh).
+        "delete_guard": _read_json(os.path.join(backup_dir, ".delete-guard.json")),
     }
 
 
