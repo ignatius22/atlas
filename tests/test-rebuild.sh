@@ -23,7 +23,7 @@ R="$(age-keygen -y "${WORK}/key.txt")"
 FB="${ATLAS_ROOT}/scripts/lib/files_backup.py"
 
 put() { # app kind-prefix ext source
-  local dir="${WORK}/bucket/atlas-backups/$1/2026/12" name="$1-$2202612${3}T060000Z.$4"
+  local dir="${WORK}/bucket/atlas-backups/$1/2026/12" name="${1}-${2}202612${3}T060000Z.${4}"
   mkdir -p "${dir}"
   age -r "${R}" -o "${dir}/${name}.age" "$5"
   sha256sum "${dir}/${name}.age" > "${dir}/${name}.age.sha256"
