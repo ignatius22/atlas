@@ -158,7 +158,12 @@ for app in ${apps}; do
   compgen -G "${ATLAS_BACKUP_DIR}/${app}/${app}-*.sql.gz" > /dev/null && has_db=true
   compgen -G "${ATLAS_BACKUP_DIR}/${app}/${app}-files-*.tar.gz" > /dev/null && has_files=true
   compgen -G "${ATLAS_BACKUP_DIR}/${app}/${app}-settings-*.tar.gz" > /dev/null && has_settings=true
-  if [ "${has_db}" = "false" ] && [ "${has_files}" = "false" ]; then
+  # An app with only settings (no database or files configured) is drilled on its
+  # settings. One whose database or files are configured but missing is still a failure:
+  # a settings copy must never hide a backup that stopped.
+  configured_data=false
+  { [ -n "$(get_app_property "${app}" "database")" ] || [ -n "$(get_app_property "${app}" "files")" ]; } && configured_data=true
+  if [ "${has_db}" = "false" ] && [ "${has_files}" = "false" ] && { [ "${configured_data}" = "true" ] || [ "${has_settings}" = "false" ]; }; then
     # An app that should have backups but has none is a failure, not a skip:
     # it usually means backups are being written somewhere else, or not at all.
     log_error "No backups of '${app}' in ${ATLAS_BACKUP_DIR}/${app}: nothing to verify."

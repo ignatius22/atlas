@@ -621,7 +621,8 @@ for root in sorted(sys.argv[1:]):
 print(h.hexdigest())
 PYEOF
 )"
-  if [ "${FILES_MODE}" = "auto" ] && [ -d "${target_dir}" ]; then
+  # Unchanged and recent: an identical copy adds nothing, whatever the mode.
+  if [ -d "${target_dir}" ]; then
     local newest
     newest="$(find "${target_dir}" -maxdepth 1 -type f -name "${app}-settings-*.tar.gz" -mmin "-$((every_hours * 60 - 10))" 2>/dev/null | sort -r | head -n 1)"
     if [ -n "${newest}" ] && [ "$(cat "${newest}.sources" 2>/dev/null)" = "${fingerprint}" ]; then

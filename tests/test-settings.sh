@@ -86,6 +86,25 @@ if "${ATLAS_ROOT}/scripts/drill.sh" --app="${APP}" > "${WORK}/drill.log" 2>&1 ||
     && pass "drill verifies the settings copy file by file" || fail "settings drill: $(grep -i settings "${WORK}/drill.log" | tail -3)"
 fi
 
+# 3b. A settings copy never hides a database backup that stopped.
+cat >> "${ATLAS_CONFIG_FILE}" << YML
+  dbapp:
+    directory: "${WORK}/srv/${APP}"
+    database:
+      type: "postgres"
+      container: "dbapp_db"
+      name: "dbapp"
+      user: "dbapp"
+YML
+mkdir -p "${ATLAS_BACKUP_DIR}/dbapp"
+cp "${ARCHIVE}" "${ATLAS_BACKUP_DIR}/dbapp/dbapp-settings-20261215T000000Z.tar.gz"
+cp "${ARCHIVE}.manifest.json" "${ATLAS_BACKUP_DIR}/dbapp/dbapp-settings-20261215T000000Z.tar.gz.manifest.json"
+if "${ATLAS_ROOT}/scripts/drill.sh" --app=dbapp > "${WORK}/drill2.log" 2>&1; then
+  fail "a configured database with no backup must fail the drill, settings or not"
+else
+  grep -q "No backups of 'dbapp'" "${WORK}/drill2.log" && pass "a missing database backup still fails, even with a settings copy" || fail "missing-db guard: $(tail -3 "${WORK}/drill2.log")"
+fi
+
 # 4. Encrypt as sync-offsite does; key check opens the real copy and verifies it.
 age -r "${ATLAS_AGE_RECIPIENT}" -o "${ARCHIVE}.age" "${ARCHIVE}"
 if python3 -I "${ATLAS_ROOT}/scripts/lib/keyproof.py" check --identity="${WORK}/key.txt" > "${WORK}/kc.log" 2>&1 && grep -q "Opened 1 of 1 real settings copies" "${WORK}/kc.log"; then
