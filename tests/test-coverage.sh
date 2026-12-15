@@ -7,7 +7,8 @@ set -Eeuo pipefail
 TEST_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ATLAS_ROOT="$(cd "${TEST_DIR}/.." && pwd)"
 printf "\n\033[1m=== Coverage Tests ===\033[0m\n"
-WORK="$(mktemp -d)"
+# Not under /tmp: coverage ignores /tmp mounts (scratch space, not app data).
+WORK="$(mktemp -d "${HOME}/.shaida-coverage-test.XXXXXX")"
 trap 'rm -rf "${WORK}"' EXIT
 mkdir -p "${WORK}/srv/shop/uploads" "${WORK}/srv/blog/media"
 
