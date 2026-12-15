@@ -89,9 +89,11 @@ fi
 # Read the newest files archive end to end and compare every file's size and
 # checksum with what was recorded at backup time. Records <archive>.drill.json.
 drill_files() {
-  local app="$1"
+  local app="$1" kind="${2:-files}"
+  local Kind="Files"
+  [ "${kind}" = "settings" ] && Kind="Settings"
   local archive
-  archive="$(find "${ATLAS_BACKUP_DIR}/${app}" -maxdepth 1 -type f -name "${app}-files-*.tar.gz" | sort -r | head -n 1)"
+  archive="$(find "${ATLAS_BACKUP_DIR}/${app}" -maxdepth 1 -type f -name "${app}-${kind}-*.tar.gz" | sort -r | head -n 1)"
   local started
   started="$(date +%s)"
   local work
@@ -99,7 +101,7 @@ drill_files() {
   local passed=false reason=""
 
   if [ ! -f "${archive}.manifest.json" ]; then
-    reason="No manifest recorded for this files archive."
+    reason="No manifest recorded for this ${kind} archive."
   elif [ -f "${archive}.sha256" ] && [ "$(cut -d' ' -f1 < "${archive}.sha256")" != "$(sha256sum "${archive}" | cut -d' ' -f1)" ]; then
     reason="Archive checksum does not match; the file was modified or corrupted."
   elif python3 -I "${SCRIPT_DIR}/lib/files_backup.py" verify "${archive}" "${archive}.manifest.json" > "${work}/verify.json" 2> "${work}/err"; then
@@ -112,10 +114,10 @@ drill_files() {
     fi
   fi
 
-  python3 -I - "${archive}.drill.json" "${app}" "$(basename "${archive}")" "${passed}" "${reason}" "${started}" "${work}/verify.json" << 'PYEOF' || log_warn "Could not record files drill result."
+  python3 -I - "${archive}.drill.json" "${app}" "$(basename "${archive}")" "${passed}" "${reason}" "${started}" "${work}/verify.json" "${kind}" << 'PYEOF' || log_warn "Could not record ${kind} drill result."
 import json, os, sys, time
-out, app, backup, passed, reason, started, verify_path = sys.argv[1:8]
-result = {"format": 1, "kind": "files", "app": app, "backup": backup, "passed": passed == "true",
+out, app, backup, passed, reason, started, verify_path, kind = sys.argv[1:9]
+result = {"format": 1, "kind": kind, "app": app, "backup": backup, "passed": passed == "true",
           "checked_at": int(time.time()), "duration_s": int(time.time()) - int(started), "reason": reason}
 if os.path.exists(verify_path) and os.path.getsize(verify_path):
     try:
@@ -130,11 +132,11 @@ PYEOF
   rm -rf "${work}"
 
   if [ "${passed}" = "true" ]; then
-    log_success "FILES DRILL PASSED for '${app}': $(python3 -I "${SCRIPT_DIR}/lib/files_backup.py" summary "${archive}.drill.json" 2>/dev/null || echo verified)."
+    log_success "${Kind} drill passed for '${app}': $(python3 -I "${SCRIPT_DIR}/lib/files_backup.py" summary "${archive}.drill.json" 2>/dev/null || echo verified)."
     return 0
   fi
-  log_error "Files drill FAILED for '${app}': ${reason}"
-  send_atlas_notification "FAILURE" "Shaida Files Drill Failed" "Application: \`${app}\`\nArchive: \`$(basename "${archive}")\`\nError: ${reason}\nHost: \`$(hostname)\`" || true
+  log_error "${Kind} drill FAILED for '${app}': ${reason}"
+  send_atlas_notification "FAILURE" "Shaida ${Kind} Drill Failed" "Application: \`${app}\`\nArchive: \`$(basename "${archive}")\`\nError: ${reason}\nHost: \`$(hostname)\`" || true
   return 1
 }
 
@@ -152,9 +154,16 @@ for app in ${apps}; do
   fi
   has_db=false
   has_files=false
+  has_settings=false
   compgen -G "${ATLAS_BACKUP_DIR}/${app}/${app}-*.sql.gz" > /dev/null && has_db=true
   compgen -G "${ATLAS_BACKUP_DIR}/${app}/${app}-files-*.tar.gz" > /dev/null && has_files=true
-  if [ "${has_db}" = "false" ] && [ "${has_files}" = "false" ]; then
+  compgen -G "${ATLAS_BACKUP_DIR}/${app}/${app}-settings-*.tar.gz" > /dev/null && has_settings=true
+  # An app with only settings (no database or files configured) is drilled on its
+  # settings. One whose database or files are configured but missing is still a failure:
+  # a settings copy must never hide a backup that stopped.
+  configured_data=false
+  { [ -n "$(get_app_property "${app}" "database")" ] || [ -n "$(get_app_property "${app}" "files")" ]; } && configured_data=true
+  if [ "${has_db}" = "false" ] && [ "${has_files}" = "false" ] && { [ "${configured_data}" = "true" ] || [ "${has_settings}" = "false" ]; }; then
     # An app that should have backups but has none is a failure, not a skip:
     # it usually means backups are being written somewhere else, or not at all.
     log_error "No backups of '${app}' in ${ATLAS_BACKUP_DIR}/${app}: nothing to verify."
@@ -182,6 +191,16 @@ for app in ${apps}; do
     else
       failed=$((failed + 1))
       failed_apps+=("${app} (files)")
+    fi
+  fi
+
+  if [ "${has_settings}" = "true" ]; then
+    log_info "=== Restore drill: ${app} (settings) ==="
+    if drill_files "${app}" settings; then
+      passed=$((passed + 1))
+    else
+      failed=$((failed + 1))
+      failed_apps+=("${app} (settings)")
     fi
   fi
 done

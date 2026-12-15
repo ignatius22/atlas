@@ -38,12 +38,20 @@ Commands:
   restore test [app]       Execute ephemeral isolated DR verification drill
   restore run [app]        Restore database from local or off-site backup
   restore files [app]      Restore an app's files and volumes into a new directory (--to=DIR)
+  restore settings [app]   Restore an app's .env, compose files and Shaida settings into a new directory (--to=DIR)
   restore drill [app]      Restore newest local backup(s) into a throwaway container and verify row counts (all apps if none given)
+  pitr enable|status|restore  Point-in-time recovery for PostgreSQL: restore to any moment (see shaida pitr --help)
+  predeploy <app>          Back up the app's database right before a deploy; fails loudly if it cannot
+  rebuild --identity=KEY   Rebuild every app from offsite copies only: a timed drill (--target=test),
+                           or moving to this server (--target=production --to=DIR --yes)
   
   discover [--write]       Find databases and app volumes in running containers and propose apps.yml entries
   heartbeat [status|send]  Show the watchdog report, or send it now to ATLAS_HEARTBEAT_URL
+  coverage                 List databases, volumes and folders running here that are NOT backed up, and dead containers
 
   crypto gen-key           Generate a new asymmetric Age X25519 keypair
+  key list                 Show the keys offsite copies are encrypted to, and when each was proven
+  key check --identity=F   Prove private key file F opens the offsite copies (F is never stored)
 
 Options:
   -c, --config=PATH        Path to custom atlas.yml configuration file
@@ -163,6 +171,7 @@ case "${CMD}" in
         if [ ${#NORMALIZED_ARGS[@]} -eq 0 ]; then NORMALIZED_ARGS=("--all"); fi
         exec "${SCRIPTS_DIR}/drill.sh" "${NORMALIZED_ARGS[@]}" ;;
       files) exec "${SCRIPTS_DIR}/restore-files.sh" ${NORMALIZED_ARGS[@]+"${NORMALIZED_ARGS[@]}"} ;;
+      settings) exec "${SCRIPTS_DIR}/restore-settings.sh" ${NORMALIZED_ARGS[@]+"${NORMALIZED_ARGS[@]}"} ;;
       run)  exec "${SCRIPTS_DIR}/restore.sh" ${NORMALIZED_ARGS[@]+"${NORMALIZED_ARGS[@]}"} ;;
       *)
         log_error "Unknown restore subcommand: ${SUBCMD}. Available: test, run, drill, files"
@@ -215,6 +224,40 @@ case "${CMD}" in
       log_error "Unknown crypto subcommand: ${SUBCMD}. Available: gen-key"
       exit 1
     fi
+    ;;
+
+  coverage)
+    exec python3 -I "${SCRIPTS_DIR}/lib/coverage.py" --config "$(find_apps_config 2>/dev/null || echo "${ATLAS_DIR}/config/apps.yml")" "$@"
+    ;;
+
+  rebuild)
+    exec "${SCRIPTS_DIR}/rebuild.sh" "$@"
+    ;;
+
+  pitr)
+    exec "${SCRIPTS_DIR}/pitr.sh" "$@"
+    ;;
+
+  predeploy)
+    # A database backup right before a deploy; non-zero if it fails, so a deploy script
+    # can stop: shaida predeploy shop && docker compose up -d
+    APP_NAME="${1:-}"
+    [ -n "${APP_NAME}" ] || { log_error "Usage: shaida predeploy <app>"; exit 2; }
+    if "${SCRIPTS_DIR}/backup.sh" --app="${APP_NAME}" --skip-files; then
+      log_success "Pre-deploy backup of '${APP_NAME}' done. To undo the deploy's data changes: shaida restore run ${APP_NAME}"
+    else
+      log_error "Pre-deploy backup of '${APP_NAME}' FAILED. Do not deploy until it works."
+      exit 1
+    fi
+    ;;
+
+  key|keys)
+    SUBCMD="${1:-list}"
+    shift || true
+    case "${SUBCMD}" in
+      list|check|state) exec python3 -I "${SCRIPTS_DIR}/lib/keyproof.py" "${SUBCMD}" "$@" ;;
+      *) log_error "Unknown key subcommand: ${SUBCMD}. Available: list, check --identity=FILE"; exit 1 ;;
+    esac
     ;;
 
   -h|--help|help)
