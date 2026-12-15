@@ -230,7 +230,32 @@ def send(report, url, fail_url, secret, timeout=10, attempts=3):
     return False, f"heartbeat not delivered: {last_error}"
 
 
+def send_rebuild(path):
+    """Sends a rebuild result (scripts/rebuild.sh) to <ATLAS_HEARTBEAT_URL>/rebuild, signed.
+    Its own route: it records the drill without replacing the server's latest report."""
+    url = os.environ.get("ATLAS_HEARTBEAT_URL", "").strip()
+    if not url.startswith(("https://", "http://")):
+        print("heartbeat: ATLAS_HEARTBEAT_URL not set; rebuild result kept locally only")
+        return 0
+    with open(path, encoding="utf-8") as fh:
+        body = json.load(fh)
+    body["sent_at"] = int(time.time())
+    raw = json.dumps(body).encode()
+    headers = {"Content-Type": "application/json", "User-Agent": "shaida-heartbeat"}
+    secret = os.environ.get("ATLAS_HEARTBEAT_SECRET", "")
+    if secret:
+        headers["X-Atlas-Signature"] = "sha256=" + hmac.new(secret.encode(), raw, hashlib.sha256).hexdigest()
+    try:
+        with urllib.request.urlopen(urllib.request.Request(url.rstrip("/") + "/rebuild", data=raw, headers=headers, method="POST"), timeout=15) as res:
+            print(f"heartbeat: rebuild result sent ({res.status})")
+    except (urllib.error.URLError, OSError) as exc:
+        print(f"heartbeat: rebuild result not delivered: {exc}")
+    return 0
+
+
 def main(argv):
+    if len(argv) == 3 and argv[1] == "rebuild":
+        return send_rebuild(argv[2])
     if len(argv) < 2 or argv[1] not in {"report", "send"}:
         sys.stderr.write(__doc__)
         return 2

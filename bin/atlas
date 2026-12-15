@@ -40,6 +40,8 @@ Commands:
   restore files [app]      Restore an app's files and volumes into a new directory (--to=DIR)
   restore settings [app]   Restore an app's .env, compose files and Shaida settings into a new directory (--to=DIR)
   restore drill [app]      Restore newest local backup(s) into a throwaway container and verify row counts (all apps if none given)
+  rebuild --identity=KEY   Rebuild every app from offsite copies only: a timed drill (--target=test),
+                           or moving to this server (--target=production --to=DIR --yes)
   
   discover [--write]       Find databases and app volumes in running containers and propose apps.yml entries
   heartbeat [status|send]  Show the watchdog report, or send it now to ATLAS_HEARTBEAT_URL
@@ -224,6 +226,10 @@ case "${CMD}" in
 
   coverage)
     exec python3 -I "${SCRIPTS_DIR}/lib/coverage.py" --config "$(find_apps_config 2>/dev/null || echo "${ATLAS_DIR}/config/apps.yml")" "$@"
+    ;;
+
+  rebuild)
+    exec "${SCRIPTS_DIR}/rebuild.sh" "$@"
     ;;
 
   key|keys)

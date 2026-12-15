@@ -20,6 +20,7 @@ Commands:
   create  <archive.tar.gz> <manifest.json> [--volume NAME=MOUNTPOINT]... [--path DIR]... [--file FILE]...
           [--exclude GLOB]... [--kind files|settings]
   verify  <archive.tar.gz> <manifest.json>        print result JSON, exit 1 on mismatch
+  check   <archive.tar.gz>                        read every entry to the end; for authenticated (decrypted) copies
   restore <archive.tar.gz> <target-dir>           safe extract (no absolute paths, no ..)
   summary <manifest.json|result.json>
 """
@@ -229,6 +230,21 @@ def verify(archive, manifest):
     }
 
 
+def check(archive):
+    """Read every entry of an archive to the end (gzip CRCs included). For a copy that came
+    out of age decryption, which is authenticated, this proves it is whole without a manifest."""
+    files = total = 0
+    with tarfile.open(archive, "r:gz") as tar:
+        for member in tar:
+            if member.isfile():
+                fh = tar.extractfile(member)
+                while fh and fh.read(CHUNK):
+                    pass
+                files += 1
+                total += member.size
+    return {"passed": True, "files": files, "bytes": total}
+
+
 def restore(archive, target):
     """Extract safely into target (must not exist or be empty)."""
     target = os.path.abspath(target)
@@ -313,6 +329,8 @@ def main(argv):
                 result = verify(args[0], json.load(fh))
             print(json.dumps(result, indent=2))
             return 0 if result["passed"] else 1
+        elif cmd == "check" and len(args) == 1:
+            print(json.dumps(check(args[0])))
         elif cmd == "restore" and len(args) == 2:
             print(restore(args[0], args[1]))
         elif cmd == "summary" and len(args) == 1:
