@@ -48,7 +48,7 @@ assert r["passed"] and r["target"] == "test", r
 steps = {(s["app"], s["kind"]): s for s in r["steps"]}
 assert set(steps) == {("shop", "settings"), ("shop", "database"), ("shop", "files"), ("docs", "files")}, steps.keys()
 assert steps[("shop", "database")]["copy"].endswith("shop-20261215T060000Z.sql.gz.age"), steps[("shop", "database")]   # newest
-assert steps[("shop", "files")]["detail"].startswith("1 files read back"), steps[("shop", "files")]
+assert steps[("shop", "files")]["detail"].startswith("1 file read back"), steps[("shop", "files")]
 PY
 then pass "every app found in the bucket, newest copies decrypted and read back, an app with files only is fine"
 else fail "rebuild drill: $(tail -5 "${WORK}/a.log")"; fi
