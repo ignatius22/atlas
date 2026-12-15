@@ -40,6 +40,7 @@ Commands:
   restore files [app]      Restore an app's files and volumes into a new directory (--to=DIR)
   restore settings [app]   Restore an app's .env, compose files and Shaida settings into a new directory (--to=DIR)
   restore drill [app]      Restore newest local backup(s) into a throwaway container and verify row counts (all apps if none given)
+  pitr enable|status|restore  Point-in-time recovery for PostgreSQL: restore to any moment (see shaida pitr --help)
   predeploy <app>          Back up the app's database right before a deploy; fails loudly if it cannot
   rebuild --identity=KEY   Rebuild every app from offsite copies only: a timed drill (--target=test),
                            or moving to this server (--target=production --to=DIR --yes)
@@ -231,6 +232,10 @@ case "${CMD}" in
 
   rebuild)
     exec "${SCRIPTS_DIR}/rebuild.sh" "$@"
+    ;;
+
+  pitr)
+    exec "${SCRIPTS_DIR}/pitr.sh" "$@"
     ;;
 
   predeploy)

@@ -33,6 +33,7 @@ import hmac
 import json
 import os
 import socket
+import subprocess
 import sys
 import time
 import urllib.error
@@ -287,6 +288,16 @@ def main(argv):
         return 2
     report = build_report(backups, event, exit_code,
                           configured=load_configured_apps())
+    # Point-in-time recovery, for apps where it is enabled (a wal folder exists).
+    try:
+        if glob.glob(os.path.join(backups, "*", "wal")):
+            root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+            apps = [os.path.basename(os.path.dirname(p)) for p in glob.glob(os.path.join(backups, "*", "wal"))]
+            out = subprocess.run([os.path.join(root, "scripts", "pitr.sh"), "status", *apps[:1]] if len(apps) == 1 else [os.path.join(root, "scripts", "pitr.sh"), "status", "--all"],
+                                 capture_output=True, text=True, timeout=60)
+            report["pitr"] = json.loads(out.stdout.strip().splitlines()[-1]) if out.returncode == 0 and out.stdout.strip() else None
+    except Exception:  # never let PITR status stop a heartbeat
+        report["pitr"] = None
     # What runs here that is not backed up, and containers that died. Read-only; skipped
     # without Docker. Kept out of "problems" so a new volume does not page anyone.
     if os.environ.get("ATLAS_HEARTBEAT_COVERAGE", "true") != "false":

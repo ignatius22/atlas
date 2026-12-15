@@ -689,6 +689,13 @@ if [ "${ALL_APPS}" = "true" ]; then
     fi
   done
   
+  # Point-in-time recovery: pack finished WAL for the offsite sync that follows, and a
+  # daily base copy. Only for apps where it was enabled (shaida pitr enable <app>).
+  if [ "${DRY_RUN}" != "true" ] && compgen -G "${GLOBAL_BACKUP_DIR}/*/wal" > /dev/null && command -v docker > /dev/null 2>&1; then
+    "${SCRIPT_DIR}/pitr.sh" bundle --all || failures=$((failures + 1))
+    "${SCRIPT_DIR}/pitr.sh" base --all || failures=$((failures + 1))
+  fi
+
   if [ "${failures}" -gt 0 ]; then
     log_error "Backup run completed with ${failures} failure(s)."
     send_atlas_notification "FAILURE" "Shaida Batch Backup Failed" "Backup run completed with ${failures} failure(s) on host \`$(hostname)\`." || true
