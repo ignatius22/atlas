@@ -44,6 +44,8 @@ Commands:
   heartbeat [status|send]  Show the watchdog report, or send it now to ATLAS_HEARTBEAT_URL
 
   crypto gen-key           Generate a new asymmetric Age X25519 keypair
+  key list                 Show the keys offsite copies are encrypted to, and when each was proven
+  key check --identity=F   Prove private key file F opens the offsite copies (F is never stored)
 
 Options:
   -c, --config=PATH        Path to custom atlas.yml configuration file
@@ -215,6 +217,15 @@ case "${CMD}" in
       log_error "Unknown crypto subcommand: ${SUBCMD}. Available: gen-key"
       exit 1
     fi
+    ;;
+
+  key|keys)
+    SUBCMD="${1:-list}"
+    shift || true
+    case "${SUBCMD}" in
+      list|check|state) exec python3 -I "${SCRIPTS_DIR}/lib/keyproof.py" "${SUBCMD}" "$@" ;;
+      *) log_error "Unknown key subcommand: ${SUBCMD}. Available: list, check --identity=FILE"; exit 1 ;;
+    esac
     ;;
 
   -h|--help|help)

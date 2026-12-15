@@ -177,6 +177,14 @@ def build_report(backup_dir, event, exit_code, now=None, configured=None):
     except OSError:
         pass
 
+    keys = None
+    try:
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import keyproof
+        keys = keyproof.summary(backup_dir, now=now)
+    except Exception:  # never let the key summary stop a heartbeat
+        keys = None
+
     return {
         "format": FORMAT,
         "host": socket.gethostname(),
@@ -187,6 +195,8 @@ def build_report(backup_dir, event, exit_code, now=None, configured=None):
         "status": "ok" if not problems else "fail",
         "problems": problems,
         "apps": apps,
+        # Public keys only, and when a private key was last proven to open them.
+        "keys": keys,
     }
 
 
