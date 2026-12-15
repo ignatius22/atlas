@@ -43,6 +43,7 @@ Commands:
   
   discover [--write]       Find databases and app volumes in running containers and propose apps.yml entries
   heartbeat [status|send]  Show the watchdog report, or send it now to ATLAS_HEARTBEAT_URL
+  coverage                 List databases, volumes and folders running here that are NOT backed up, and dead containers
 
   crypto gen-key           Generate a new asymmetric Age X25519 keypair
   key list                 Show the keys offsite copies are encrypted to, and when each was proven
@@ -219,6 +220,10 @@ case "${CMD}" in
       log_error "Unknown crypto subcommand: ${SUBCMD}. Available: gen-key"
       exit 1
     fi
+    ;;
+
+  coverage)
+    exec python3 -I "${SCRIPTS_DIR}/lib/coverage.py" --config "$(find_apps_config 2>/dev/null || echo "${ATLAS_DIR}/config/apps.yml")" "$@"
     ;;
 
   key|keys)

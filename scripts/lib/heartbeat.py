@@ -260,6 +260,15 @@ def main(argv):
         return 2
     report = build_report(backups, event, exit_code,
                           configured=load_configured_apps())
+    # What runs here that is not backed up, and containers that died. Read-only; skipped
+    # without Docker. Kept out of "problems" so a new volume does not page anyone.
+    if os.environ.get("ATLAS_HEARTBEAT_COVERAGE", "true") != "false":
+        try:
+            import coverage
+            root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+            report["coverage"] = coverage.collect(os.environ.get("ATLAS_CONFIG_FILE") or os.path.join(root, "config", "apps.yml"))
+        except Exception:  # never let coverage stop a heartbeat
+            report["coverage"] = None
     if argv[1] == "report":
         print(json.dumps(report, indent=2))
         return 0
