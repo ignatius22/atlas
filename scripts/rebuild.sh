@@ -140,7 +140,7 @@ for app in "${app_list[@]}"; do
     case "${kind}" in
       settings|files)
         if out="$(python3 -I "${SCRIPT_DIR}/lib/files_backup.py" check "${plain}" 2>&1)"; then
-          detail="$(python3 -I -c 'import json,sys; d=json.loads(sys.argv[1]); print(str(d["files"]) + " files read back")' "${out}")"
+          detail="$(python3 -I -c 'import json,sys; d=json.loads(sys.argv[1]); n=d["files"]; print(str(n) + (" file" if n == 1 else " files") + " read back")' "${out}")"
           if [ "${TARGET}" = "production" ]; then
             mkdir -p "${TO}/${app}/${kind}" && chmod 700 "${TO}/${app}"
             python3 -I "${SCRIPT_DIR}/lib/files_backup.py" restore "${plain}" "${TO}/${app}/${kind}" > /dev/null && detail="${detail}; unpacked into ${TO}/${app}/${kind}"
