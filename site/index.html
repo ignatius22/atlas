@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Shaida: backups you can prove</title>
-<meta name="description" content="Shaida restores your server backups every night and checks every table came back. A Recovery Score per app, encrypted offsite copies only you can read, and a monthly report with your logo for your clients.">
+<meta name="description" content="Shaida restores your server backups every night and checks every table came back. It proves your key opens the offsite copies, times a full rebuild from the bucket, restores PostgreSQL to any minute, and warns before a bill, certificate or domain runs out. Monthly reports with your logo for your clients.">
 <meta property="og:title" content="Shaida: backups you can prove">
 <meta property="og:description" content="A backup is only real once it has been restored. Shaida restores yours every night and keeps the record.">
 <meta property="og:type" content="website">
@@ -181,6 +181,12 @@
   .box p { color: var(--muted); font-size: 15px; }
   .box code { display: block; margin-top: 6px; padding: 8px 10px; background: var(--paper); border: 1px solid var(--line); font: 500 12.5px/1.5 var(--mono); color: var(--ink); white-space: normal; }
   .arrow { display: grid; place-items: center; color: var(--seal); font: 600 22px var(--mono); }
+  .proves { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 48px; margin-top: 36px; }
+  .proves code, .holds code, .gets code { font-family: var(--mono); font-size: 0.86em; }
+  .holds.more { margin-top: 36px; padding-top: 28px; border-top: 1.5px solid var(--ink); }
+  .price { color: inherit !important; }
+  .price b { font: 600 28px var(--mono); color: var(--night-ink); }
+  .price span { color: var(--night-muted); font-size: 14.5px; }
   .holds { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 40px; margin-top: 40px; }
   .holds b { display: block; font-family: var(--display); font-stretch: 88%; font-weight: 700; font-size: 19px; text-transform: uppercase; }
   .holds span { color: var(--muted); font-size: 15px; }
@@ -219,6 +225,7 @@
     .flow { grid-template-columns: minmax(0, 1fr); }
     .arrow { transform: rotate(90deg); height: 2.5rem; }
     .holds { grid-template-columns: minmax(0, 1fr); }
+    .proves { grid-template-columns: minmax(0, 1fr); }
     nav a.optional { display: none; }
     .link-chip { right: 12px; }
   }
@@ -252,6 +259,7 @@
       <nav>
         <a class="optional" href="#how">How it works</a>
         <a class="optional" href="#agencies">For agencies</a>
+        <a class="optional" href="#proves">What it proves</a>
         <a class="optional" href="#start">Pricing</a>
         <a href="https://cloud.codecraftie.com">Sign in</a>
         <a class="btn" href="#start">Get started</a>
@@ -333,6 +341,31 @@ $ shaida restore drill catalogflow
     </div>
   </section>
 
+  <section id="proves">
+    <div class="wrap">
+      <p class="label kicker">When the whole server is gone</p>
+      <h2>Ten things proven on every server</h2>
+      <p class="sub">A restored table is the start. Servers get suspended over a bill, keys get lost, a new database never makes it into the backups. Shaida Cloud keeps a checklist for each server and shows what is still unproven, with the command that fixes it.</p>
+      <ol class="fails proves">
+        <li><span class="no">01</span><div><b>Restore tests pass</b><span>Every backup restored into a throwaway copy each night, every table counted.</span></div></li>
+        <li><span class="no">02</span><div><b>Copies are offsite</b><span>Encrypted on the server, then sent to your own bucket. Confirmed, not assumed.</span></div></li>
+        <li><span class="no">03</span><div><b>Someone can still open them</b><span><code>shaida key check</code> proves a private key opens real offsite copies. Never proven in 90 days, the score is held at 60.</span></div></li>
+        <li><span class="no">04</span><div><b>A second person holds a key</b><span>One lost laptop should not make every backup unreadable.</span></div></li>
+        <li><span class="no">05</span><div><b>The settings come back too</b><span>Each app's <code>.env</code> and compose files, copied daily and whenever they change, encrypted like everything else.</span></div></li>
+        <li><span class="no">06</span><div><b>Nothing is left out</b><span>A daily look at what runs on the server: a database or upload folder that is not backed up is named, and a container that died sends an alert.</span></div></li>
+        <li><span class="no">07</span><div><b>The whole server comes back</b><span><code>shaida rebuild</code> restores every app from the bucket alone and times it. That is your real rebuild time, measured.</span></div></li>
+        <li><span class="no">08</span><div><b>An intruder cannot delete the copies</b><span>Once a day the agent checks that the server's own bucket key cannot erase backups.</span></div></li>
+        <li><span class="no">09</span><div><b>The bill is tracked</b><span>Hosting bills, SSL certificates and domains, with reminders before they run out. An unpaid bill takes every app with it.</span></div></li>
+        <li><span class="no">10</span><div><b>Bad data is noticed</b><span>A backup far smaller than the one before raises an alert: deleted data gets copied faithfully, and still restores.</span></div></li>
+      </ol>
+      <div class="holds more">
+        <div><b>Back to any minute</b><span>Point-in-time recovery for PostgreSQL: restore to the minute before a bad deploy or a <code>DELETE</code> without <code>WHERE</code>.</span></div>
+        <div><b>A backup before each deploy</b><span><code>shaida predeploy app &amp;&amp; docker compose up &#8209;d</code>. If the backup fails, the deploy does not run.</span></div>
+        <div><b>Moving servers</b><span>The rebuild that tests your backups also moves apps to a new server: settings, databases and files.</span></div>
+      </div>
+    </div>
+  </section>
+
   <section id="agencies">
     <div class="wrap">
       <p class="label kicker">For agencies and freelancers</p>
@@ -361,8 +394,8 @@ $ shaida restore drill catalogflow
         <ul class="gets">
           <li><span class="ic" aria-hidden="true">01</span><b>Your logo on it</b><span>A monthly report per client, with your name and contact details. Print it or save a PDF.</span></li>
           <li><span class="ic" aria-hidden="true">02</span><b>A score anyone reads</b><span>A Recovery Score out of 100 for each app, and the reason for any point lost.</span></li>
-          <li><span class="ic" aria-hidden="true">03</span><b>A link, no login</b><span>Your client opens it on a phone. No server details shown. Turn it off any time.</span></li>
-          <li><span class="ic" aria-hidden="true">04</span><b>Ready for the bad day</b><span>A restore guide per app with the real file names filled in, and alerts by email<span class="soon">Telegram soon</span></span></li>
+          <li><span class="ic" aria-hidden="true">03</span><b>On your own address</b><span>Reports at <code>reports.youragency.com</code>, with the Shaida name left off if you like. No login for your client; no server details shown.</span></li>
+          <li><span class="ic" aria-hidden="true">04</span><b>Ready for the bad day</b><span>A restore guide per app with the real file names filled in, and alerts by email, Telegram and WhatsApp.</span></li>
         </ul>
       </div>
     </div>
@@ -382,7 +415,7 @@ $ shaida restore drill catalogflow
       </div>
       <div class="holds">
         <div><b>Shaida Cloud sees this</b><span>Only the result: <code>orders · 38 tables · 52,310 rows · restored in 14 s ✓</code>. Never data, never keys.</span></div>
-        <div><b>No way in</b><span>The agent opens no ports. It sends one short signed report out.</span></div>
+        <div><b>No way in</b><span>The agent opens no ports. It sends one short signed report out. It also checks daily that its own bucket key cannot delete your backups.</span></div>
         <div><b>Open source</b><span>Bash and Python you can read in an evening. Apache 2.0, on GitHub.</span></div>
       </div>
     </div>
@@ -396,11 +429,13 @@ $ shaida restore drill catalogflow
         <div class="way main">
           <p class="label">Recommended</p>
           <h3>We set it up for you</h3>
-          <p>We install Shaida on your servers, connect your storage and watch every restore test. Each month you and your clients get the report. Priced per server, per month.</p>
+          <p>We install Shaida on your servers, connect your storage and watch every restore test. Each month you and your clients get the report.</p>
+          <p class="price"><b>₦13,664</b> per server, per month <span>· a year is 10 months · setup ₦100,000 per server</span></p>
           <ul>
             <li>Installed and proven on each server</li>
             <li>Your logo on every client's report</li>
             <li>A restore guide for every app</li>
+            <li>Pay by card, transfer or USSD in Shaida Cloud</li>
           </ul>
           <div class="actions"><a class="btn primary" href="mailto:info@codecraftie.com?subject=Set%20up%20Shaida%20for%20me&amp;body=Hi%2C%20I%27d%20like%20Shaida%20on%20my%20servers.%0A%0AHow%20many%20servers%3A%20%0AWhat%20they%20run%20(databases%2C%20apps)%3A%20%0A">Get a quote</a></div>
         </div>
@@ -419,6 +454,8 @@ $ shaida restore drill catalogflow
           <details><summary>Can you see my data?</summary><p>No. Backups are encrypted on your server with your public key before they leave it, and they go to your own bucket. Shaida Cloud only receives table counts, sizes, times and whether each test passed.</p></details>
           <details><summary>I already have backups. Why this?</summary><p>Most backup tools tell you a file was written, not that it restores. People usually find out a backup is broken on the day they need it. Shaida finds out the next morning.</p></details>
           <details><summary>What do I need?</summary><p>A Linux server with Docker running PostgreSQL, MySQL, MariaDB or MongoDB, and a bucket for the offsite copies. It works next to Coolify, Dokploy or plain Docker Compose.</p></details>
+          <details><summary>What if the whole server is gone?</summary><p>Everything comes back from your bucket: the apps' settings, every database and the uploaded files. The restore guide walks through it with your real names, and the rebuild drill has already timed it, so you know how long it takes before you need it.</p></details>
+          <details><summary>Can I restore to a moment, not just last night?</summary><p>For PostgreSQL, yes. Turn on point-in-time recovery for an app and Shaida keeps the database's change log, so you can recover to any minute since the oldest base copy, into a throwaway database first.</p></details>
           <details><summary>What if a restore test fails?</summary><p>You get an alert naming the app and the reason. The night is marked red in the register, the Recovery Score drops until a test passes again, and the restore guide shows how to use the last good backup.</p></details>
         </div>
       </div>
