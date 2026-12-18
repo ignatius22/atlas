@@ -29,7 +29,7 @@ Shaida does not need inbound ports. The dashboard listens on 127.0.0.1 only.
 ## 2. Install
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/ignatius22/atlas/master/get.sh | sudo bash
+curl -fsSL https://github.com/ignatius22/atlas/releases/latest/download/get.sh -o get.sh && sudo bash get.sh
 ```
 
 The installer:
@@ -59,8 +59,8 @@ Example of an unattended install with your own key:
 
 ```bash
 age-keygen -o atlas-key.txt          # on your laptop; keep this file safe
-curl -fsSL https://raw.githubusercontent.com/ignatius22/atlas/master/get.sh \
-  | sudo bash -s -- --yes --age-recipient=age1...
+curl -fsSL https://github.com/ignatius22/atlas/releases/latest/download/get.sh -o get.sh
+  sudo bash get.sh --yes --age-recipient=age1...
 ```
 
 ## 3. Add your apps

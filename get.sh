@@ -2,7 +2,13 @@
 # ==============================================================================
 # Shaida one-line installer
 #
-#   curl -fsSL https://raw.githubusercontent.com/ignatius22/atlas/master/get.sh | sudo bash
+#   curl -fsSL https://github.com/ignatius22/atlas/releases/latest/download/get.sh -o get.sh
+#   sudo bash get.sh
+#
+# It installs a published release, and checks the archive's SHA-256 before using it:
+# the get.sh attached to each release carries that release's checksum, and Shaida
+# Cloud shows a command that checks get.sh itself first. A branch (--ref=master) is
+# for development only and is not checked.
 #
 # Installs Shaida into /opt/atlas, finds the apps running on this server,
 # protects them, and proves the first backup restores. Safe to run again:
@@ -11,7 +17,7 @@
 # Options (pass after `sudo bash -s --`):
 #   --yes                  Never prompt; accept the discovered apps
 #   --age-recipient=KEY    Use your own age public key (age1...) for offsite encryption
-#   --ref=REF              Install a branch or tag (default: master)
+#   --ref=REF              Install a release tag (default: the latest), or a branch for development
 #   --dir=PATH             Install directory (default: /opt/atlas)
 #   --no-first-run         Skip the first backup and restore drill
 #   --no-start             Do not enable the timers or the dashboard
@@ -24,7 +30,10 @@
 set -Eeuo pipefail
 
 REPO="${ATLAS_REPO:-ignatius22/atlas}"
-REF="${ATLAS_REF:-master}"
+# Filled in by the release workflow in the get.sh attached to each release.
+PINNED_REF=""
+PINNED_SHA256=""
+REF="${ATLAS_REF:-${PINNED_REF:-latest}}"
 INSTALL_DIR="${ATLAS_INSTALL_DIR:-/opt/atlas}"
 ASSUME_YES=0
 AGE_RECIPIENT="${ATLAS_AGE_RECIPIENT_INPUT:-}"
@@ -79,7 +88,7 @@ preflight() {
   step "Checking this server"
   [ "$(uname -s)" = "Linux" ] || die "Shaida runs on Linux servers."
   if [ "$(id -u)" -ne 0 ] && [ "${ATLAS_ALLOW_NONROOT:-0}" != 1 ]; then
-    die "Run as root: curl -fsSL https://raw.githubusercontent.com/${REPO}/master/get.sh | sudo bash"
+    die "Run as root: sudo bash get.sh"
   fi
   if command -v docker > /dev/null 2>&1 && docker info > /dev/null 2>&1; then
     info "Docker: $(docker version --format '{{.Server.Version}}' 2> /dev/null || echo running)"
@@ -121,12 +130,33 @@ fetch_source() {
     SOURCE="${ATLAS_SOURCE_DIR}"
     return 0
   fi
-  step "Downloading Shaida (${REF})"
   WORK="$(mktemp -d)"
-  local kind="heads"
-  [[ "${REF}" =~ ^v[0-9] ]] && kind="tags"
-  curl -fsSL "https://codeload.github.com/${REPO}/tar.gz/refs/${kind}/${REF}" -o "${WORK}/atlas.tar.gz" \
-    || die "Could not download ${REPO}@${REF}."
+  if [ "${REF}" = "latest" ]; then
+    REF="$(curl -fsSLI -o /dev/null -w '%{url_effective}' "https://github.com/${REPO}/releases/latest" | sed -n 's#.*/releases/tag/##p')"
+    [[ "${REF}" =~ ^v[0-9] ]] || die "Could not find the latest Shaida release."
+  fi
+  step "Downloading Shaida (${REF})"
+  if [[ "${REF}" =~ ^v[0-9] ]]; then
+    # A release: its archive, checked against the checksum this get.sh carries, or the
+    # release's SHA256SUMS when run from elsewhere. A mismatch stops before anything runs.
+    local base="https://github.com/${REPO}/releases/download/${REF}" want=""
+    curl -fsSL "${base}/shaida-${REF}.tar.gz" -o "${WORK}/atlas.tar.gz" \
+      || die "Could not download the ${REF} release archive. Is ${REF} a published release?"
+    if [ -n "${PINNED_SHA256}" ] && [ "${REF}" = "${PINNED_REF}" ]; then
+      want="${PINNED_SHA256}"
+    else
+      want="$(curl -fsSL "${base}/SHA256SUMS" | awk -v f="shaida-${REF}.tar.gz" '$2 == f { print $1 }')"
+    fi
+    [ -n "${want}" ] || die "No checksum published for ${REF}: not installing it."
+    local got
+    got="$(sha256sum "${WORK}/atlas.tar.gz" | awk '{ print $1 }')"
+    [ "${got}" = "${want}" ] || die "The ${REF} archive does not match its checksum (got ${got}). Not installing it."
+    info "Archive checked: sha256 ${got:0:16}…"
+  else
+    warn "${REF} is a branch: installing it unchecked, for development only."
+    curl -fsSL "https://codeload.github.com/${REPO}/tar.gz/refs/heads/${REF}" -o "${WORK}/atlas.tar.gz" \
+      || die "Could not download ${REPO}@${REF}."
+  fi
   mkdir -p "${WORK}/src"
   tar -xzf "${WORK}/atlas.tar.gz" -C "${WORK}/src" --strip-components=1
   SOURCE="${WORK}/src"

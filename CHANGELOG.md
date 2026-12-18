@@ -3,10 +3,14 @@
 All notable changes to Shaida will be documented in this file.
 
 ## [Unreleased]
+
+## [1.2.0] - 2026-12-18
+### Security
+- **Installs are checked.** Each release publishes its code archive, `SHA256SUMS`, and a `get.sh` that carries the archive's SHA-256. The installer now installs the latest release by default (not the moving `master` branch) and stops if the archive does not match its checksum. Shaida Cloud shows a command that checks `get.sh` itself before running it. `--ref=<branch>` still works for development, with a warning that it is unchecked.
 ### Changed
 - **Atlas is now Shaida.** Everything you read says Shaida: the docs, the CLI's messages, alerts and the dashboard, and the hosted dashboard is Shaida Cloud. The command is `shaida`; `atlas` keeps working. Nothing to change on a server already set up: the settings (`ATLAS_*` in `.env`), the install folder (`/opt/atlas`), the systemd units (`atlas-backup`, `atlas-drill`) and the report signature header (`X-Atlas-Signature`) keep their names for now, so upgrades and existing servers carry on as they are.
 ### Added
-- One-line installer: `curl -fsSL https://raw.githubusercontent.com/ignatius22/atlas/master/get.sh | sudo bash`. Installs to `/opt/atlas`, discovers the apps in Docker, takes the first backup, runs the first restore drill, and enables the timers and dashboard. Writes a fresh `.env` (mode 600) with a generated dashboard token; creates the age keypair interactively and keeps only the public key (`--age-recipient` for unattended installs). Re-running upgrades in place and keeps your settings.
+- One-line installer: `curl -fsSL https://github.com/ignatius22/atlas/releases/latest/download/get.sh -o get.sh && sudo bash get.sh`. Installs to `/opt/atlas`, discovers the apps in Docker, takes the first backup, runs the first restore drill, and enables the timers and dashboard. Writes a fresh `.env` (mode 600) with a generated dashboard token; creates the age keypair interactively and keeps only the public key (`--age-recipient` for unattended installs). Re-running upgrades in place and keeps your settings.
 - MongoDB support (`database.type: mongodb`): backups with `mongodump --archive`, document counts per collection read from the archive, truncated archives rejected, restore drills on the production image, and production restore with `mongorestore --drop`. Credentials are passed in a private config file, never on a command line.
 - `atlas config validate` checks `apps.yml` against the fields Shaida reads: errors for invalid names, missing containers, wrong types; warnings for keys Shaida ignores.
 - `shaida status` shows every app's newest backup, offsite copy and last drill, with any problems.

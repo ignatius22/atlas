@@ -1,0 +1,36 @@
+# A release: push a tag vX.Y.Z that matches VERSION. Publishes the code archive, a get.sh
+# that carries the archive's SHA-256, and SHA256SUMS for both. Servers install from these,
+# never from a moving branch.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Build the archive and the pinned installer
+        run: |
+          set -euo pipefail
+          T="${GITHUB_REF_NAME}"
+          [ "$(tr -d '[:space:]' < VERSION)" = "${T#v}" ] || { echo "VERSION is $(cat VERSION), tag is ${T}"; exit 1; }
+          mkdir -p out
+          git archive --format=tar.gz --prefix="shaida-${T}/" -o "out/shaida-${T}.tar.gz" "${T}"
+          SHA="$(sha256sum "out/shaida-${T}.tar.gz" | cut -d' ' -f1)"
+          sed -e "s/^PINNED_REF=\"\"/PINNED_REF=\"${T}\"/" -e "s/^PINNED_SHA256=\"\"/PINNED_SHA256=\"${SHA}\"/" get.sh > out/get.sh
+          grep -q "^PINNED_SHA256=\"${SHA}\"$" out/get.sh
+          bash -n out/get.sh
+          (cd out && sha256sum "shaida-${T}.tar.gz" get.sh > SHA256SUMS && cat SHA256SUMS)
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          T="${GITHUB_REF_NAME}"
+          notes="$(awk -v v="${T#v}" '$0 ~ "^## \\[?"v { on=1; next } on && /^## / { exit } on' CHANGELOG.md)"
+          gh release create "${T}" out/* --title "Shaida ${T}" --notes "${notes:-Shaida ${T}}" --verify-tag
