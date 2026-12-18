@@ -16,6 +16,7 @@
 #
 # Options (pass after `sudo bash -s --`):
 #   --yes                  Never prompt; accept the discovered apps
+#   --connect=URL          Connect to Shaida Cloud with the one-time link from "Add server"
 #   --age-recipient=KEY    Use your own age public key (age1...) for offsite encryption
 #   --ref=REF              Install a release tag (default: the latest), or a branch for development
 #   --dir=PATH             Install directory (default: /opt/atlas)
@@ -42,6 +43,9 @@ START=1
 DEPS=1
 DISCOVER=1
 WORK=""
+CONNECT="${ATLAS_CONNECT:-}"
+CLOUD_NAME=""
+CLOUD_KEYS=""
 
 if [ -t 1 ] && [ -z "${NO_COLOR:-}" ]; then
   B=$'\033[1m'; G=$'\033[32m'; Y=$'\033[33m'; R=$'\033[31m'; D=$'\033[90m'; N=$'\033[0m'
@@ -69,6 +73,7 @@ parse_args() {
     case "${arg}" in
       -y|--yes) ASSUME_YES=1 ;;
       --age-recipient=*) AGE_RECIPIENT="${arg#*=}" ;;
+      --connect=*) CONNECT="${arg#*=}" ;;
       --ref=*) REF="${arg#*=}" ;;
       --dir=*) INSTALL_DIR="${arg#*=}" ;;
       --no-first-run) FIRST_RUN=0 ;;
@@ -81,6 +86,9 @@ parse_args() {
   done
   if [ -n "${AGE_RECIPIENT}" ] && [[ ! "${AGE_RECIPIENT}" =~ ^age1[0-9a-z]{20,}$ ]]; then
     die "--age-recipient must be an age public key (starts with age1). Never pass the private key."
+  fi
+  if [ -n "${CONNECT}" ] && [[ ! "${CONNECT}" =~ ^https://[A-Za-z0-9.-]+(:[0-9]+)?/enroll/[A-Za-z0-9_-]{20,}$ ]]; then
+    die "--connect must be the link from Shaida Cloud (https://…/enroll/…). Copy the whole command again."
   fi
 }
 
@@ -240,6 +248,7 @@ EOF
     info "Keeping your existing .env"
   fi
   chmod 600 "${env}"
+  connect_cloud
 
   local token
   token="$(get_env ATLAS_DASHBOARD_TOKEN)"
@@ -254,14 +263,108 @@ EOF
   if [ -n "${AGE_RECIPIENT}" ]; then
     set_env ATLAS_AGE_RECIPIENT "${AGE_RECIPIENT}"
     info "Offsite encryption key set (${AGE_RECIPIENT:0:12}...)"
-  elif [[ "${current}" =~ ^age1[0-9a-z]{20,}$ ]]; then
+  elif [[ "${current}" =~ ^age1[0-9a-z]{20,}(,age1[0-9a-z]{20,})*$ ]]; then
     info "Offsite encryption key already set (${current:0:12}...)"
+  elif [ -n "${CLOUD_KEYS}" ]; then
+    set_env ATLAS_AGE_RECIPIENT "${CLOUD_KEYS}"
+    info "Offsite encryption: the same key(s) as your other servers (${CLOUD_KEYS:0:12}...), so one private key opens them all"
   elif can_prompt; then
     create_age_key
   else
     set_env ATLAS_AGE_RECIPIENT ""
     warn "No offsite encryption key yet. Run again with --age-recipient=age1... (from age-keygen on your laptop)."
   fi
+}
+
+# Trade the one-time link for this server's Shaida Cloud details and the public keys the
+# account's other servers use. Done after the code is installed, so a failed install
+# never leaves a server holding details the Cloud has already replaced.
+connect_cloud() {
+  [ -n "${CONNECT}" ] || return 0
+  step "Connecting to Shaida Cloud"
+  local out body
+  out="$(mktemp)"
+  local code
+  code="$(curl -sS -m 20 -o "${out}" -w '%{http_code}' -X POST "${CONNECT}" 2> /dev/null || echo 000)"
+  if [ "${code}" != 200 ]; then
+    body="$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1])).get("error",""))' "${out}" 2> /dev/null || true)"
+    rm -f "${out}"
+    die "Could not connect to Shaida Cloud (${code}). ${body:-Check this server can reach $(printf '%s' "${CONNECT}" | cut -d/ -f1-3).}"
+  fi
+  local fields
+  fields="$(python3 -I -c '
+import json, re, sys
+d = json.load(open(sys.argv[1]))
+url, secret = d["heartbeatUrl"], d["heartbeatSecret"]
+assert re.fullmatch(r"https://[^\s]+/hb/[A-Za-z0-9_-]+", url) and re.fullmatch(r"[A-Za-z0-9_-]{20,}", secret)
+keys = [k for k in d.get("ageRecipients") or [] if re.fullmatch(r"age1[0-9a-z]{20,}", k)]
+name = re.sub(r"[^\w .-]", "", d.get("name") or "")[:80]
+print(url); print(secret); print(",".join(keys)); print(name)
+' "${out}")" || { rm -f "${out}"; die "Shaida Cloud sent an answer this installer does not understand."; }
+  rm -f "${out}"
+  local url secret
+  url="$(printf '%s\n' "${fields}" | sed -n 1p)"
+  secret="$(printf '%s\n' "${fields}" | sed -n 2p)"
+  CLOUD_KEYS="$(printf '%s\n' "${fields}" | sed -n 3p)"
+  CLOUD_NAME="$(printf '%s\n' "${fields}" | sed -n 4p)"
+  set_env ATLAS_HEARTBEAT_URL "${url}"
+  set_env ATLAS_HEARTBEAT_SECRET "${secret}"
+  unset secret
+  info "Connected as ${CLOUD_NAME:-this server}"
+}
+
+# Where encrypted offsite copies go: asked once, checked by listing the bucket.
+configure_offsite() {
+  [ -z "$(get_env ATLAS_S3_BUCKET)" ] || { info "Offsite storage already set ($(get_env ATLAS_S3_BUCKET))"; return 0; }
+  can_prompt || return 0
+  step "Offsite storage"
+  info "Encrypted copies go to a bucket you own, so the server can be rebuilt if it is lost."
+  info "Use keys that can add files but not delete them, so whoever takes the server cannot erase them."
+  local choice provider endpoint="" bucket access key tries=0
+  while :; do
+    printf "\n    1) Cloudflare R2   2) AWS S3   3) Backblaze B2 or another S3   4) Later\n" > /dev/tty
+    choice="$(ask "Choose [1-4]:" "1")"
+    case "${choice}" in
+      1) provider="Cloudflare"
+         endpoint="https://$(ask "Cloudflare account ID (in the R2 overview):" "").r2.cloudflarestorage.com" ;;
+      2) provider="AWS"
+         endpoint="https://s3.$(ask "Bucket region (e.g. eu-west-2):" "us-east-1").amazonaws.com" ;;
+      3) provider="Other"
+         endpoint="$(ask "S3 endpoint URL (e.g. https://s3.eu-central-003.backblazeb2.com):" "")" ;;
+      *) warn "Skipped: backups stay on this server until ATLAS_S3_* is set in ${INSTALL_DIR}/.env."; return 0 ;;
+    esac
+    bucket="$(ask "Bucket name:" "")"
+    access="$(ask "Access key ID:" "")"
+    printf "    Secret access key (not shown): " > /dev/tty
+    IFS= read -rs key < /dev/tty || true
+    printf "\n" > /dev/tty
+    if [ -n "${bucket}" ] && [ -n "${access}" ] && [ -n "${key}" ] \
+      && RCLONE_S3_PROVIDER="${provider}" RCLONE_S3_ENDPOINT="${endpoint}" RCLONE_S3_ACCESS_KEY_ID="${access}" \
+         RCLONE_S3_SECRET_ACCESS_KEY="${key}" RCLONE_S3_NO_CHECK_BUCKET=true \
+         timeout 30 rclone lsf ":s3:${bucket}" --max-depth 1 > /dev/null 2>&1; then
+      set_env ATLAS_S3_PROVIDER "${provider}"
+      set_env ATLAS_S3_ENDPOINT "${endpoint}"
+      set_env ATLAS_S3_BUCKET "${bucket}"
+      set_env ATLAS_S3_ACCESS_KEY "${access}"
+      set_env ATLAS_S3_SECRET_KEY "${key}"
+      unset key
+      info "Bucket ${bucket} reached; offsite copies will go there."
+      return 0
+    fi
+    unset key
+    tries=$((tries + 1))
+    warn "Could not list bucket ${bucket:-?} with those details."
+    [ "${tries}" -lt 3 ] && [ "$(ask "Try again? [Y/n]" "y")" != n ] || { warn "Skipped: set ATLAS_S3_* in ${INSTALL_DIR}/.env later."; return 0; }
+  done
+}
+
+# A report to Shaida Cloud now, so its page shows the server connected while the first
+# backup runs; the first backup and drill send their own when they finish.
+say_hello() {
+  [ -n "$(get_env ATLAS_HEARTBEAT_URL)" ] || return 0
+  "${INSTALL_DIR}/bin/atlas" heartbeat send > /dev/null 2>&1 \
+    && info "First report sent to Shaida Cloud" \
+    || warn "Could not send a report to Shaida Cloud yet; see: shaida heartbeat send"
 }
 
 # Generate a keypair, show the private key once, and keep only the public key.
@@ -321,6 +424,10 @@ first_run() {
   step "Taking the first backup"
   if "${INSTALL_DIR}/scripts/backup.sh" --all > "${log}" 2>&1; then BACKUP_OK=1; else BACKUP_OK=0; fi
   grep -E '\[(SUCCESS|ERROR)\]' "${log}" | sed 's/^/    /' || true
+  if [ "${BACKUP_OK}" = 1 ] && [ -n "$(get_env ATLAS_S3_BUCKET)" ] && [ -n "$(get_env ATLAS_AGE_RECIPIENT)" ]; then
+    step "Copying it offsite, encrypted"
+    if "${INSTALL_DIR}/scripts/sync-offsite.sh" --all > "${log}" 2>&1; then info "Offsite copy confirmed"; else warn "The offsite copy failed: shaida backup sync --all shows why"; fi
+  fi
   step "Proving it restores (restore drill)"
   if "${INSTALL_DIR}/scripts/drill.sh" --all > "${log}" 2>&1; then DRILL_OK=1; else DRILL_OK=0; fi
   grep -E 'PASSED|FAILED|finished' "${log}" | sed 's/^/    /' || true
@@ -334,6 +441,10 @@ first_run() {
     DRILL_RESULT="failed"
   fi
   rm -f "${log}"
+  # The results reach Shaida Cloud now rather than at the next scheduled run.
+  if [ -n "$(get_env ATLAS_HEARTBEAT_URL)" ]; then
+    python3 -I "${INSTALL_DIR}/scripts/lib/heartbeat.py" send --event drill --exit-code "$([ "${DRILL_RESULT}" = passed ] && echo 0 || echo 1)" > /dev/null 2>&1 || true
+  fi
 }
 
 start_services() {
@@ -377,7 +488,7 @@ summary() {
     todo=$((todo + 1)); printf "  %d. Offsite storage: set ATLAS_S3_* in %s/.env. Until then backups stay on this server only.\n" "${todo}" "${INSTALL_DIR}"
   fi
   if [ -z "$(get_env ATLAS_HEARTBEAT_URL)" ]; then
-    todo=$((todo + 1)); printf "  %d. Watchdog: create a free healthchecks.io check and set ATLAS_HEARTBEAT_URL, so you hear about it if this server goes quiet.\n" "${todo}"
+    todo=$((todo + 1)); printf "  %d. Watchdog: add this server in Shaida Cloud and run its install command, so you hear about it if this server goes quiet.\n" "${todo}"
   fi
   if [ "${apps}" = 0 ]; then
     todo=$((todo + 1)); printf "  %d. Apps: start your containers, then run: shaida discover --write\n" "${todo}"
@@ -396,6 +507,8 @@ main() {
   fetch_source
   install_code
   configure_env
+  configure_offsite
+  say_hello
   discover_apps
   first_run
   start_services

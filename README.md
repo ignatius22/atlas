@@ -31,9 +31,11 @@ On the server, as root:
 curl -fsSL https://github.com/ignatius22/atlas/releases/latest/download/get.sh -o get.sh && sudo bash get.sh
 ```
 
-In a few minutes it installs Shaida to `/opt/atlas`, finds the apps running in Docker, takes the first backup, restores it into a throwaway container to prove it works, and schedules backups every 6 hours plus a daily restore drill. It then lists what is left: offsite storage and a watchdog URL.
+Using Shaida Cloud? Add the server there and copy its install command instead: the same installer, plus a one-time `--connect` link that connects the server as it installs.
 
-- **Encryption key.** At a terminal, the installer creates an age keypair, shows you the private key once and keeps only the public key on the server. For your own key or an unattended install, pass `--age-recipient=age1...` (from `age-keygen` on your laptop): `curl -fsSL .../get.sh | sudo bash -s -- --yes --age-recipient=age1...`
+In a few minutes it installs Shaida to `/opt/atlas`, finds the apps running in Docker, asks which bucket offsite copies go to (and checks it), takes the first backup and copies it offsite, restores it into a throwaway container to prove it works, and schedules backups every 6 hours plus a daily restore drill. It then lists anything left to do.
+
+- **Encryption key.** At a terminal, the installer creates an age keypair, shows you the private key once and keeps only the public key on the server. For your own key or an unattended install, pass `--age-recipient=age1...` (from `age-keygen` on your laptop): `sudo bash get.sh --yes --age-recipient=age1...`
 - **Safe to re-run.** Running it again upgrades the code and keeps your `.env`, `config/apps.yml` and dashboard token.
 - **Options.** `--yes`, `--ref=v1.2.0`, `--dir=PATH`, `--no-first-run`, `--no-start`, `--no-deps`, `--no-discover`. Read the script before you pipe it: [`get.sh`](get.sh).
 
