@@ -4,6 +4,12 @@ All notable changes to Shaida will be documented in this file.
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-18
+### Added
+- **One command from Shaida Cloud.** `--connect=<link>` (from "Add server") connects the server as it installs: the installer trades the one-time link for the server's report address and secret, writes them to `.env`, and sends a first report so the Cloud shows it connected at once. A new server uses the public key(s) the account's other servers already use, so one private key opens them all.
+- **Offsite storage is asked for.** When no bucket is set, the installer asks for Cloudflare R2, AWS S3, or Backblaze B2 / another S3, checks the details by listing the bucket, and saves them. The first backup is then copied offsite and confirmed.
+- The first backup and drill results reach Shaida Cloud when the install finishes, not at the next scheduled run.
+
 ## [1.2.0] - 2026-12-18
 ### Security
 - **Installs are checked.** Each release publishes its code archive, `SHA256SUMS`, and a `get.sh` that carries the archive's SHA-256. The installer now installs the latest release by default (not the moving `master` branch) and stops if the archive does not match its checksum. Shaida Cloud shows a command that checks `get.sh` itself before running it. `--ref=<branch>` still works for development, with a warning that it is unchecked.
