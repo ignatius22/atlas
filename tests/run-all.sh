@@ -48,6 +48,7 @@ run_test_suite "${TEST_DIR}/test-pitr.sh" "Point-in-time Recovery Tests"
 run_test_suite "${TEST_DIR}/test-discover.sh" "Discover Tests"
 run_test_suite "${TEST_DIR}/test-get.sh" "One-line Installer Tests"
 run_test_suite "${TEST_DIR}/test-audit-fixes.sh" "Audit Regression Tests"
+run_test_suite "${TEST_DIR}/test-scan.sh" "Free Health Check Tests"
 
 printf "\033[1m\033[36m==================================================\033[0m\n"
 if [ "${FAILURES}" -eq 0 ]; then
