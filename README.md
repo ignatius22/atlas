@@ -28,7 +28,7 @@ $ shaida restore drill glitchtip
 On the server, as root:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/ignatius22/atlas/master/get.sh | sudo bash
+curl -fsSL https://github.com/ignatius22/atlas/releases/latest/download/get.sh -o get.sh && sudo bash get.sh
 ```
 
 In a few minutes it installs Shaida to `/opt/atlas`, finds the apps running in Docker, takes the first backup, restores it into a throwaway container to prove it works, and schedules backups every 6 hours plus a daily restore drill. It then lists what is left: offsite storage and a watchdog URL.

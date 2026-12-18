@@ -96,8 +96,8 @@ Shaida restores your data. Getting your apps running again (code, Compose files,
 3. **Install Shaida without the first run**, using the same public key as before:
 
    ```bash
-   curl -fsSL https://raw.githubusercontent.com/ignatius22/atlas/master/get.sh \
-     | sudo bash -s -- --yes --no-first-run --no-start --age-recipient=age1...
+   curl -fsSL https://github.com/ignatius22/atlas/releases/latest/download/get.sh -o get.sh
+     sudo bash get.sh --yes --no-first-run --no-start --age-recipient=age1...
    ```
 
    Then copy your saved `.env` over `/opt/atlas/.env` (keep mode 600) and your saved `apps.yml` into `/opt/atlas/config/`.
