@@ -192,7 +192,7 @@
   .holds span { color: var(--muted); font-size: 15px; }
 
   /* Start */
-  .ways { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; margin-top: 40px; }
+  .ways { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 20px; margin-top: 40px; }
   .way { background: var(--sheet); border: 1px solid var(--line); padding: clamp(22px, 3vw, 32px); display: flex; flex-direction: column; gap: 14px; }
   .way.main { background: var(--night); color: var(--night-ink); border-color: var(--night); }
   .way.main p, .way.main li { color: #b8c2d3; }
@@ -424,7 +424,7 @@ $ shaida restore drill catalogflow
   <section id="start">
     <div class="wrap">
       <p class="label kicker">Get started</p>
-      <h2>Two ways in</h2>
+      <h2>Three ways in</h2>
       <div class="ways">
         <div class="way main">
           <p class="label">Recommended</p>
@@ -435,9 +435,22 @@ $ shaida restore drill catalogflow
             <li>Installed and proven on each server</li>
             <li>Your logo on every client's report</li>
             <li>A restore guide for every app</li>
-            <li>Pay by card, transfer or USSD in Shaida Cloud</li>
+            <li>Then pay monthly or yearly in Shaida Cloud</li>
           </ul>
           <div class="actions"><a class="btn primary" href="mailto:info@codecraftie.com?subject=Set%20up%20Shaida%20for%20me&amp;body=Hi%2C%20I%27d%20like%20Shaida%20on%20my%20servers.%0A%0AHow%20many%20servers%3A%20%0AWhat%20they%20run%20(databases%2C%20apps)%3A%20%0A">Get a quote</a></div>
+        </div>
+        <div class="way">
+          <p class="label">Do it yourself, pay online</p>
+          <h3>Start now</h3>
+          <p>Make an account in Shaida Cloud, add each server with the one install command it gives you, and pay online. No setup fee.</p>
+          <p class="price"><b>₦13,664</b> per server, per month <span>· a year is 10 months</span></p>
+          <ul>
+            <li>Pay by card, bank transfer or USSD</li>
+            <li>Restore tests, Recovery Score and the monthly report</li>
+            <li>Reminders before your paid month ends</li>
+            <li>Nothing is switched off if a payment is late</li>
+          </ul>
+          <div class="actions"><a class="btn primary" href="https://cloud.codecraftie.com/#signup">Start now</a></div>
         </div>
         <div class="way">
           <p class="label">Free and open source</p>
